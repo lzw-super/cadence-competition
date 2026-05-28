@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Conda/Virtual environments
+.conda/
+.venv/
+env/
+venv/
+
+# Test vectors (generated, can be regenerated)
+software/test_vectors/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Simulation outputs
+*.vcd
+*.fsdb
+*.wlf
+*.log
+work/
+xcelium.d/
+INCA_libs/
+
+# Synthesis outputs
+*.syn
+*.mapped
+*.opt
+genus_output/
