@@ -1,0 +1,95 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "model": "tiled",
+      "case": "random",
+      "mae": 6.031824194148309e-05,
+      "max_ae": 0.0009962998184465666
+    },
+    {
+      "model": "tiled",
+      "case": "zeros",
+      "mae": 0.0,
+      "max_ae": 0.0
+    },
+    {
+      "model": "tiled",
+      "case": "ones",
+      "mae": 8.518305418675487e-16,
+      "max_ae": 2.9976021664879227e-15
+    },
+    {
+      "model": "tiled",
+      "case": "incremental",
+      "mae": 8.613308439122982e-06,
+      "max_ae": 4.917548868280108e-05
+    },
+    {
+      "model": "tiled",
+      "case": "extreme",
+      "mae": 5.2017382949245184e-05,
+      "max_ae": 0.00061931256758627
+    },
+    {
+      "model": "tiled",
+      "case": "small_values",
+      "mae": 9.458622967704525e-07,
+      "max_ae": 1.0241080953136473e-05
+    },
+    {
+      "model": "hardware",
+      "case": "random",
+      "mae": 0.001968338485923307,
+      "max_ae": 0.005362145622431057,
+      "cycles": 819200,
+      "rd_bytes": 16809984,
+      "wr_bytes": 32768
+    },
+    {
+      "model": "hardware",
+      "case": "zeros",
+      "mae": 0.0,
+      "max_ae": 0.0,
+      "cycles": 819200,
+      "rd_bytes": 16809984,
+      "wr_bytes": 32768
+    },
+    {
+      "model": "hardware",
+      "case": "ones",
+      "mae": 8.518305418675487e-16,
+      "max_ae": 2.9976021664879227e-15,
+      "cycles": 819200,
+      "rd_bytes": 16809984,
+      "wr_bytes": 32768
+    },
+    {
+      "model": "hardware",
+      "case": "incremental",
+      "mae": 0.0022312458739601445,
+      "max_ae": 0.005108869057304538,
+      "cycles": 819200,
+      "rd_bytes": 16809984,
+      "wr_bytes": 32768
+    },
+    {
+      "model": "hardware",
+      "case": "extreme",
+      "mae": 0.0019895693166221955,
+      "max_ae": 0.0056360123230452565,
+      "cycles": 819200,
+      "rd_bytes": 16809984,
+      "wr_bytes": 32768
+    },
+    {
+      "model": "hardware",
+      "case": "small_values",
+      "mae": 0.002116636024341414,
+      "max_ae": 0.003906385768239222,
+      "cycles": 819200,
+      "rd_bytes": 16809984,
+      "wr_bytes": 32768
+    }
+  ]
+}
