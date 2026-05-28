@@ -31,7 +31,10 @@ def main():
         prefix = os.path.join(out_dir, name)
         save_test_vector_binary(prefix, Q, K, V)
 
-        O_ref = flash_attention_float(Q, K, V, causal=True)
+        Q_q = Q8_8.to_float(Q8_8.from_float(Q))
+        K_q = Q8_8.to_float(Q8_8.from_float(K))
+        V_q = Q8_8.to_float(Q8_8.from_float(V))
+        O_ref = flash_attention_float(Q_q, K_q, V_q, causal=True)
         save_output_binary(prefix, O_ref)
 
         q_bytes = N * d * 2
@@ -52,7 +55,9 @@ def main():
     Q_q = Q8_8.from_float(Q)
     K_q = Q8_8.from_float(K)
     V_q = Q8_8.from_float(V)
-    O_ref = flash_attention_float(Q, K, V, causal=True)
+    O_ref = flash_attention_float(
+        Q8_8.to_float(Q_q), Q8_8.to_float(K_q), Q8_8.to_float(V_q), causal=True
+    )
     O_q = Q8_8.from_float(O_ref)
 
     for name, data in [("Q", Q_q), ("K", K_q), ("V", V_q), ("O_ref", O_q)]:

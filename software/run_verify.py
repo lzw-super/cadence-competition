@@ -22,101 +22,152 @@ from flash_attention import (
     Q8_8,
 )
 
+MAE_THRESH = 0.03
+MAXAE_THRESH = 0.10
+N, D = 256, 64
+
+TILE_CONFIGS = [
+    (1, 64),
+    (1, 32),
+    (4, 64),
+    (4, 32),
+    (8, 32),
+]
+
 
 def compute_errors(ref: np.ndarray, test: np.ndarray):
     abs_err = np.abs(ref - test)
-    mae = np.mean(abs_err)
-    max_ae = np.max(abs_err)
+    mae = float(np.mean(abs_err))
+    max_ae = float(np.max(abs_err))
     per_row_max = np.max(abs_err, axis=1)
-    return mae, max_ae, per_row_max
+    worst_row = int(np.argmax(per_row_max))
+    worst_elem = int(np.argmax(abs_err[worst_row]))
+    return mae, max_ae, per_row_max, worst_row, worst_elem
 
 
 def golden_from_quantized_input(Q, K, V, causal=True, scale=None):
-    """Compute golden output using quantized-then-dequantized inputs (fair RTL reference)."""
     Q_q = Q8_8.to_float(Q8_8.from_float(Q))
     K_q = Q8_8.to_float(Q8_8.from_float(K))
     V_q = Q8_8.to_float(Q8_8.from_float(V))
     return flash_attention_float(Q_q, K_q, V_q, causal=causal, scale=scale)
 
 
-def main():
-    N, d = 256, 64
-    scale = 1.0 / np.sqrt(d)
-    MAE_THRESH, MAXAE_THRESH = 0.03, 0.10
-
-    print("=" * 70)
-    print("FlashAttention Software Verification (Enhanced)")
-    print(f"  N={N}, d={d}, Q8.8, causal=True")
-    print(f"  Targets: MAE <= {MAE_THRESH}, MaxAE <= {MAXAE_THRESH}")
-    print("=" * 70)
-
-    vectors = generate_test_vectors(N=N, d=d)
-    results = []
-    all_pass = True
-
-    # --- Tiled model regression (Br=1, Bc=64) ---
+def run_tile_sweep(vectors, scale):
+    """Item 1: Tile sweep across multiple Br/Bc configs."""
     print(f"\n{'─'*70}")
-    print("  [1] Tiled Model (mixed precision) - Br=1, Bc=64")
+    print("  [1] Tiled Model Tile Sweep")
     print(f"{'─'*70}")
-    print(f"  {'Case':<16} {'MAE':>8} {'MaxAE':>8} {'RowMaxAE':>10} {'Status':>8}")
-    for name, (Q, K, V) in vectors.items():
-        O_ref = golden_from_quantized_input(Q, K, V, scale=scale)
-        O_tiled = flash_attention_tiled_fixed(Q, K, V, Br=1, Bc=64, scale=scale)
-        mae, max_ae, per_row = compute_errors(O_ref, O_tiled)
+    all_pass = True
+    results = []
+    Q, K, V = vectors["random"]
+    O_ref = golden_from_quantized_input(Q, K, V, scale=scale)
+
+    print(f"  {'Br×Bc':<10} {'MAE':>8} {'MaxAE':>8} {'Status':>8}")
+    for Br, Bc in TILE_CONFIGS:
+        O_t = flash_attention_tiled_fixed(Q, K, V, Br=Br, Bc=Bc, scale=scale)
+        mae, max_ae, _, wr, we = compute_errors(O_ref, O_t)
         ok = mae <= MAE_THRESH and max_ae <= MAXAE_THRESH
         if not ok:
             all_pass = False
-        print(f"  {name:<16} {mae:>8.5f} {max_ae:>8.5f} {per_row.max():>10.5f} {'PASS' if ok else 'FAIL':>8}")
-        results.append({"model": "tiled", "case": name, "mae": mae, "max_ae": max_ae})
+        tag = "PASS" if ok else "FAIL"
+        print(f"  {Br}×{Bc:<6} {mae:>8.5f} {max_ae:>8.5f} {tag:>8}")
+        results.append({"Br": Br, "Bc": Bc, "mae": mae, "max_ae": max_ae,
+                        "worst_row": wr, "worst_elem": we, "pass": ok})
+    return all_pass, results
 
-    # --- Hardware model regression (Br=1, Bc=64) ---
+
+def run_hardware_tests(vectors, scale):
+    """Item 2+6+7: Hardware model with Newton-Raphson and refined cycles."""
     print(f"\n{'─'*70}")
-    print("  [2] Hardware Model (LUT exp, integer datapath) - Br=1, Bc=64")
+    print("  [2] Hardware Model (LUT exp + Newton-Raphson reciprocal)")
     print(f"{'─'*70}")
+    all_pass = True
+    results = []
     print(f"  {'Case':<16} {'MAE':>8} {'MaxAE':>8} {'Status':>8} {'Cycles':>10}")
     for name, (Q, K, V) in vectors.items():
         O_ref = golden_from_quantized_input(Q, K, V, scale=scale)
-        t0 = time.time()
         O_hw, stats = flash_attention_hardware_model(Q, K, V, Br=1, Bc=64, scale=scale)
-        elapsed = time.time() - t0
-        mae, max_ae, _ = compute_errors(O_ref, O_hw)
+        mae, max_ae, per_row, wr, we = compute_errors(O_ref, O_hw)
         ok = mae <= MAE_THRESH and max_ae <= MAXAE_THRESH
         if not ok:
             all_pass = False
-        print(f"  {name:<16} {mae:>8.5f} {max_ae:>8.5f} {'PASS' if ok else 'FAIL':>8} {stats['cycle_estimate']:>10,}")
-        results.append({"model": "hardware", "case": name, "mae": mae, "max_ae": max_ae,
-                        "cycles": stats["cycle_estimate"], "rd_bytes": stats["rd_bytes"],
-                        "wr_bytes": stats["wr_bytes"]})
+        print(f"  {name:<16} {mae:>8.5f} {max_ae:>8.5f} "
+              f"{'PASS' if ok else 'FAIL':>8} {stats['cycle_estimate']:>10,}")
+        results.append({
+            "model": "hardware", "case": name, "mae": mae, "max_ae": max_ae,
+            "worst_row": wr, "worst_elem": we,
+            "per_row_max": [float(x) for x in per_row],
+            "cycles": stats["cycle_estimate"],
+            "cycle_breakdown": stats["cycle_breakdown"],
+            "rd_bytes": stats["rd_bytes"], "wr_bytes": stats["wr_bytes"],
+        })
+    return all_pass, results
 
-    # --- Boundary row analysis (hardware model, random case) ---
+
+def run_boundary_assertions(vectors, scale):
+    """Item 5: Explicit assertions for row 0, block boundaries, last row."""
     print(f"\n{'─'*70}")
-    print("  [3] Boundary Row Analysis (hardware model, random)")
+    print("  [3] Boundary Row Assertions")
     print(f"{'─'*70}")
     Q, K, V = vectors["random"]
     O_ref = golden_from_quantized_input(Q, K, V, scale=scale)
     O_hw, _ = flash_attention_hardware_model(Q, K, V, Br=1, Bc=64, scale=scale)
-    _, _, per_row = compute_errors(O_ref, O_hw)
-    boundary_rows = [0, 1, N//2, N-2, N-1]
-    print(f"  {'Row':<8} {'MaxAE':>10} {'Note':<30}")
+    _, _, per_row, _, _ = compute_errors(O_ref, O_hw)
+
+    boundary_rows = [0, 1, 63, 64, 127, 128, N - 2, N - 1]
+    all_pass = True
+    print(f"  {'Row':<8} {'MaxAE':>10} {'Status':>8} {'Note':<30}")
     for r in boundary_rows:
+        ok = per_row[r] <= MAXAE_THRESH
+        if not ok:
+            all_pass = False
         note = ""
         if r == 0:
-            note = "first row (attends only to self)"
-        elif r == N-1:
-            note = "last row (attends to all)"
-        print(f"  {r:<8} {per_row[r]:>10.6f} {note:<30}")
+            note = "first row (self-attend only)"
+        elif r == N - 1:
+            note = "last row (full context)"
+        elif r in (63, 64, 127, 128):
+            note = f"Bc=64 block boundary"
+        print(f"  {r:<8} {per_row[r]:>10.6f} {'PASS' if ok else 'FAIL':>8} {note:<30}")
 
-    # --- Summary ---
+    assert all_pass, "Boundary row assertions failed!"
+    return all_pass
+
+
+def main():
+    scale = 1.0 / np.sqrt(D)
+
+    print("=" * 70)
+    print("FlashAttention Software Verification (Full)")
+    print(f"  N={N}, d={D}, Q8.8, causal=True")
+    print(f"  Targets: MAE <= {MAE_THRESH}, MaxAE <= {MAXAE_THRESH}")
+    print("=" * 70)
+
+    vectors = generate_test_vectors(N=N, d=D)
+    all_pass = True
+
+    pass1, res_tile = run_tile_sweep(vectors, scale)
+    all_pass &= pass1
+
+    pass2, res_hw = run_hardware_tests(vectors, scale)
+    all_pass &= pass2
+
+    pass3 = run_boundary_assertions(vectors, scale)
+    all_pass &= pass3
+
     print(f"\n{'='*70}")
     print(f"  RESULT: {'ALL TESTS PASSED' if all_pass else 'SOME TESTS FAILED'}")
     print(f"{'='*70}")
 
-    # Save report
     os.makedirs("reports", exist_ok=True)
-    report_path = "reports/verification_report.json"
-    with open(report_path, "w") as f:
-        json.dump({"pass": all_pass, "results": results}, f, indent=2)
-    print(f"  Report saved to: {report_path}")
+    report = {
+        "pass": all_pass,
+        "tile_sweep": res_tile,
+        "hardware": res_hw,
+    }
+    with open("reports/verification_report.json", "w") as f:
+        json.dump(report, f, indent=2)
+    print("  Report saved to: reports/verification_report.json")
 
     return 0 if all_pass else 1
 

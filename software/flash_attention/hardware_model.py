@@ -5,7 +5,6 @@ NEG_INF_Q8_8 = Q8_8_MIN
 ACC_FRAC = 16
 ACC_SCALE = 1 << ACC_FRAC
 
-# 512-entry LUT for exp(x), x in Q8.8 range [-128, 0]
 _EXP_LUT_SIZE = 512
 _EXP_LUT_INPUT_MIN = -32768
 _EXP_LUT_INPUT_MAX = 256
@@ -34,11 +33,47 @@ def exp_lut_piecewise(x_q8_8: np.ndarray) -> np.ndarray:
     return result
 
 
+RECIP_FRAC = 24
+
+
+def _newton_raphson_reciprocal(l_acc: int, iterations: int = 3) -> int:
+    """
+    Newton-Raphson reciprocal with 24-bit fractional precision.
+    Returns recip such that: val = (o_acc * recip) >> RECIP_FRAC
+    gives the same result as (o_acc * Q8_8_SCALE) // l_acc.
+    """
+    if l_acc <= 0:
+        return 0
+    shift = 0
+    tmp = l_acc
+    while tmp >= ACC_SCALE:
+        tmp >>= 1
+        shift += 1
+    if tmp == 0:
+        return 0
+    x = (ACC_SCALE * ACC_SCALE) // tmp
+    for _ in range(iterations):
+        product = (tmp * x) >> ACC_FRAC
+        correction = (2 * ACC_SCALE) - product
+        x = (x * correction) >> ACC_FRAC
+    return int((Q8_8_SCALE * x) >> (8 + shift))
+
+
 def flash_attention_hardware_model(
     Q_fp: np.ndarray, K_fp: np.ndarray, V_fp: np.ndarray,
     Br: int = 1, Bc: int = 64, causal: bool = True, scale: float = None,
+    use_newton_reciprocal: bool = True,
+    mac_lanes: int = 8, exp_latency: int = 3, normalize_latency: int = 4,
+    dma_overlap: bool = True,
 ) -> tuple[np.ndarray, dict]:
-    """Hardware-aligned FlashAttention with LUT exp and integer datapath."""
+    """Hardware-aligned FlashAttention with LUT exp and integer datapath.
+
+    Args:
+        mac_lanes: number of parallel MAC units (d elements processed per cycle)
+        exp_latency: clock cycles for one exp LUT lookup
+        normalize_latency: clock cycles for normalization (reciprocal + multiply)
+        dma_overlap: if True, K/V load overlaps with compute (double-buffering)
+    """
     N, d = Q_fp.shape
     if scale is None:
         scale = 1.0 / np.sqrt(d)
@@ -49,7 +84,8 @@ def flash_attention_hardware_model(
     scale_q = Q8_8.from_float(np.array([scale]))[0]
 
     O_out = np.zeros((N, d), dtype=np.int16)
-    rd_bytes, wr_bytes, total_macs, cycle_est = 0, 0, 0, 0
+    rd_bytes, wr_bytes, total_macs = 0, 0, 0
+    cycle_dot, cycle_exp, cycle_norm, cycle_dma = 0, 0, 0, 0
 
     for i_start in range(0, N, Br):
         i_end = min(i_start + Br, N)
@@ -98,20 +134,54 @@ def flash_attention_hardware_model(
 
                 m_int[bi] = np.int16(np.clip(m_new, Q8_8_MIN, Q8_8_MAX))
 
-            cycle_est += Br_actual * Bc_actual * (d // 8 + 4)
+            dot_cycles = Br_actual * Bc_actual * (d // mac_lanes)
+            exp_cycles = Br_actual * Bc_actual * exp_latency
+            acc_cycles = Br_actual * Bc_actual * (d // mac_lanes)
+            kv_load_cycles = Bc_actual * d * 2 * 2 // 16
+            if dma_overlap:
+                block_cycles = max(dot_cycles + exp_cycles + acc_cycles, kv_load_cycles)
+            else:
+                block_cycles = dot_cycles + exp_cycles + acc_cycles + kv_load_cycles
+            cycle_dot += dot_cycles
+            cycle_exp += exp_cycles
+            cycle_dma += kv_load_cycles
 
         for bi in range(Br_actual):
             if l_acc[bi] > 0:
-                for dk in range(d):
-                    val = (o_acc[bi, dk] * Q8_8_SCALE) // l_acc[bi]
-                    O_out[i_start + bi, dk] = np.clip(int(val), Q8_8_MIN, Q8_8_MAX)
+                if use_newton_reciprocal:
+                    recip = _newton_raphson_reciprocal(int(l_acc[bi]))
+                    for dk in range(d):
+                        val = (o_acc[bi, dk] * recip) >> RECIP_FRAC
+                        O_out[i_start + bi, dk] = np.clip(int(val), Q8_8_MIN, Q8_8_MAX)
+                else:
+                    for dk in range(d):
+                        val = (o_acc[bi, dk] * Q8_8_SCALE) // l_acc[bi]
+                        O_out[i_start + bi, dk] = np.clip(int(val), Q8_8_MIN, Q8_8_MAX)
 
         wr_bytes += Br_actual * d * 2
-        cycle_est += Br_actual * d * 2
+        cycle_norm += Br_actual * normalize_latency + Br_actual * (d // mac_lanes)
+
+    num_q_blocks = (N + Br - 1) // Br
+    num_kv_blocks = (N + Bc - 1) // Bc
+    cycle_total = cycle_dot + cycle_exp + cycle_norm
+    if dma_overlap:
+        cycle_total = max(cycle_total, cycle_dma)
+    else:
+        cycle_total += cycle_dma
 
     stats = {
         "rd_bytes": rd_bytes, "wr_bytes": wr_bytes,
-        "total_macs": total_macs, "cycle_estimate": cycle_est,
-        "num_q_blocks": (N + Br - 1) // Br, "num_kv_blocks": (N + Bc - 1) // Bc,
+        "total_macs": total_macs,
+        "cycle_estimate": cycle_total,
+        "cycle_breakdown": {
+            "dot_product": cycle_dot, "exp_lookup": cycle_exp,
+            "normalize": cycle_norm, "dma": cycle_dma,
+        },
+        "num_q_blocks": num_q_blocks, "num_kv_blocks": num_kv_blocks,
+        "config": {
+            "mac_lanes": mac_lanes, "exp_latency": exp_latency,
+            "normalize_latency": normalize_latency, "dma_overlap": dma_overlap,
+            "use_newton_reciprocal": use_newton_reciprocal,
+        },
     }
     return Q8_8.to_float(O_out), stats

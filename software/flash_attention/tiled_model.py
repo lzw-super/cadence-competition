@@ -38,6 +38,7 @@ def flash_attention_tiled_fixed(
     causal: bool = True,
     scale: float = None,
     acc_bits: int = 40,
+    quantize_output: bool = False,
 ) -> np.ndarray:
     """
     Tiled online softmax FlashAttention in fixed-point arithmetic.
@@ -112,4 +113,7 @@ def flash_attention_tiled_fixed(
         O_row = acc / l[:, None]
         O_out[i_start:i_end, :] = O_row
 
+    if quantize_output:
+        O_q = Q8_8.from_float(O_out)
+        return Q8_8.to_float(O_q)
     return O_out

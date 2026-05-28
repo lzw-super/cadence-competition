@@ -1,0 +1,102 @@
+"""Pytest regression tests for FlashAttention software verification."""
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+import numpy as np
+import pytest
+
+from flash_attention import (
+    flash_attention_float,
+    flash_attention_tiled_fixed,
+    flash_attention_hardware_model,
+    generate_test_vectors,
+    Q8_8,
+)
+
+N, D = 256, 64
+SCALE = 1.0 / np.sqrt(D)
+MAE_THRESH = 0.03
+MAXAE_THRESH = 0.10
+
+
+@pytest.fixture(scope="module")
+def vectors():
+    return generate_test_vectors(N=N, d=D)
+
+
+def _golden_quantized(Q, K, V):
+    Q_q = Q8_8.to_float(Q8_8.from_float(Q))
+    K_q = Q8_8.to_float(Q8_8.from_float(K))
+    V_q = Q8_8.to_float(Q8_8.from_float(V))
+    return flash_attention_float(Q_q, K_q, V_q, causal=True, scale=SCALE)
+
+
+class TestTiledModel:
+    @pytest.mark.parametrize("Br,Bc", [(1, 64), (1, 32), (4, 64), (4, 32), (8, 32)])
+    def test_tile_configs(self, vectors, Br, Bc):
+        Q, K, V = vectors["random"]
+        O_ref = _golden_quantized(Q, K, V)
+        O_t = flash_attention_tiled_fixed(Q, K, V, Br=Br, Bc=Bc, scale=SCALE)
+        mae = float(np.mean(np.abs(O_ref - O_t)))
+        max_ae = float(np.max(np.abs(O_ref - O_t)))
+        assert mae <= MAE_THRESH, f"Br={Br},Bc={Bc} MAE={mae:.5f}"
+        assert max_ae <= MAXAE_THRESH, f"Br={Br},Bc={Bc} MaxAE={max_ae:.5f}"
+
+    def test_quantize_output(self, vectors):
+        Q, K, V = vectors["random"]
+        O_q = flash_attention_tiled_fixed(Q, K, V, Br=1, Bc=64, scale=SCALE,
+                                          quantize_output=True)
+        O_q_roundtrip = Q8_8.to_float(Q8_8.from_float(O_q))
+        np.testing.assert_array_equal(O_q, O_q_roundtrip)
+
+
+class TestHardwareModel:
+    @pytest.mark.parametrize("case", ["random", "ones", "small_values"])
+    def test_accuracy(self, vectors, case):
+        Q, K, V = vectors[case]
+        O_ref = _golden_quantized(Q, K, V)
+        O_hw, stats = flash_attention_hardware_model(Q, K, V, Br=1, Bc=64, scale=SCALE)
+        mae = float(np.mean(np.abs(O_ref - O_hw)))
+        max_ae = float(np.max(np.abs(O_ref - O_hw)))
+        assert mae <= MAE_THRESH, f"{case} MAE={mae:.5f}"
+        assert max_ae <= MAXAE_THRESH, f"{case} MaxAE={max_ae:.5f}"
+
+    def test_newton_vs_division(self, vectors):
+        Q, K, V = vectors["random"]
+        O_nr, _ = flash_attention_hardware_model(Q, K, V, Br=1, Bc=64, scale=SCALE,
+                                                  use_newton_reciprocal=True)
+        O_div, _ = flash_attention_hardware_model(Q, K, V, Br=1, Bc=64, scale=SCALE,
+                                                   use_newton_reciprocal=False)
+        diff = float(np.max(np.abs(O_nr - O_div)))
+        assert diff < 0.02, f"Newton vs division diff={diff:.5f}"
+
+    def test_cycle_breakdown(self, vectors):
+        Q, K, V = vectors["random"]
+        _, stats = flash_attention_hardware_model(Q, K, V, Br=1, Bc=64, scale=SCALE)
+        assert "cycle_breakdown" in stats
+        assert stats["cycle_estimate"] > 0
+        assert stats["config"]["mac_lanes"] == 8
+
+    def test_boundary_rows(self, vectors):
+        Q, K, V = vectors["random"]
+        O_ref = _golden_quantized(Q, K, V)
+        O_hw, _ = flash_attention_hardware_model(Q, K, V, Br=1, Bc=64, scale=SCALE)
+        abs_err = np.abs(O_ref - O_hw)
+        per_row = np.max(abs_err, axis=1)
+        for r in [0, 1, 63, 64, 127, 128, N - 2, N - 1]:
+            assert per_row[r] <= MAXAE_THRESH, f"Row {r} MaxAE={per_row[r]:.5f}"
+
+
+class TestFixedPoint:
+    def test_roundtrip(self):
+        x = np.array([0.5, -0.5, 1.0, -1.0, 0.0])
+        q = Q8_8.from_float(x)
+        y = Q8_8.to_float(q)
+        np.testing.assert_allclose(x, y, atol=1.0 / 256)
+
+    def test_saturation(self):
+        x = np.array([200.0, -200.0])
+        q = Q8_8.from_float(x)
+        assert q[0] == 32767
+        assert q[1] == -32768
