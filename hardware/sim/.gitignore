@@ -1,0 +1,15 @@
+# VCS / Verdi artifacts
+csrc/
+simv
+simv.daidir/
+*.fsdb
+*.log
+verdiLog/
+novas*
+DVEfiles/
+urgReport/
+vc_hdrs.h
+ucli.key
+*.vpd
+*.key
+.vcs_lib_lock
