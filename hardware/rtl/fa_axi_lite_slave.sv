@@ -187,7 +187,7 @@ module fa_axi_lite_slave
             o_base_l_q      <= '0; o_base_h_q <= '0;
             stride_bytes_q  <= 32'(D * 2);
             neg_large_q     <= 32'(Q8_8_MIN);
-            scale_q_q       <= 32'(Q8_8_SCALE / D);
+            scale_q_q       <= 32'(Q8_8_SCALE / 8);  // 1/sqrt(64) ≈ 0.125 in Q8.8 = 32
             done_flag_q     <= 1'b0;
             reg_start_pulse <= 1'b0;
             reg_done_clr    <= 1'b0;

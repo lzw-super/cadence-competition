@@ -58,6 +58,8 @@ package fa_pkg;
     localparam int AXI_MAX_BURST_LEN  = 16;
 
     // ---------- Buffer sizes ----------
-    localparam int KV_BUF_DEPTH = BC * D; // 4096 elements per bank
+    // Whole-sequence KV resident: fa_core indexes K/V with row=j_tile+bj across
+    // the full N rows, so the buffer must hold all N*D elements (32 KB at Q8.8).
+    localparam int KV_BUF_DEPTH = N * D; // 16384 elements (single bank)
 
 endpackage

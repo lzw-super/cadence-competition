@@ -1,7 +1,12 @@
 // Top-level orchestration FSM for FlashAttention IP.
-// Sequences: LOAD_Q -> LOAD_KV -> START_CORE -> CORE_RUNNING ->
-//            WRITEBACK_O -> NEXT_TILE/NEXT_ROW -> DONE
-// DMA/compute overlap: core processes tile J while DMA prefetches tile J+1.
+//
+// Sequence: LOAD_KV (once) -> for each i_row: LOAD_Q -> START_CORE ->
+//           CORE_RUNNING -> WRITEBACK_O -> NEXT_ROW -> DONE
+//
+// fa_core walks the full set of K/V tiles for one Q row internally, so the
+// outer FSM only needs to load all K/V once per START and then iterate rows.
+// cycle_count_q accumulates clk cycles for the whole START window and is
+// exposed to the CSR via cycles_o (replaces the per-row core counter).
 
 `timescale 1ns/1ps
 
@@ -24,6 +29,7 @@ module fa_ctrl
     output logic        busy,
     output logic        done_w1c,
     output logic        error_o,
+    output logic [31:0] cycles_o,
 
     // To fa_core
     output logic        core_start,
@@ -35,82 +41,93 @@ module fa_ctrl
     output logic        req_load_q,
     output logic [7:0]  req_row,
     output logic        req_load_kv,
-    output logic [7:0]  req_tile_base,
     input  logic        load_done,
     output logic        req_store_o,
     input  logic        store_done,
-    output logic        swap_banks,
 
     // To fa_axi_master
     input  logic        dma_done,
 
-    // Row/tile tracking
-    output logic [8:0]  cur_row,
-    output logic [8:0]  cur_tile
+    // Row tracking
+    output logic [8:0]  cur_row
 );
 
     typedef enum logic [3:0] {
         CTRL_IDLE,
-        CTRL_LOAD_Q,
-        CTRL_WAIT_Q,
         CTRL_LOAD_KV,
         CTRL_WAIT_KV,
+        CTRL_LOAD_Q,
+        CTRL_WAIT_Q,
         CTRL_START_CORE,
         CTRL_CORE_RUNNING,
         CTRL_WRITEBACK_O,
         CTRL_WAIT_O,
-        CTRL_NEXT_TILE,
-        CTRL_PREFETCH_KV,
-        CTRL_WAIT_PREFETCH,
         CTRL_NEXT_ROW,
         CTRL_DONE
     } ctrl_state_t;
 
     ctrl_state_t state_q;
     logic [8:0]  i_row_q;
-    logic [8:0]  j_tile_q;
-    logic        prefetch_q;
     logic        error_q;
+    logic [31:0] cycle_count_q;
 
     assign cur_row  = i_row_q;
-    assign cur_tile = j_tile_q;
+    assign cycles_o = cycle_count_q;
+
+    // Tie off unused inputs to avoid synth warnings (they remain in port list
+    // because they may be repurposed once DMA/compute overlap is wired up).
+    logic _unused;
+    assign _unused = &{1'b0, dma_done, k_base[0], v_base[0], o_base[0],
+                       q_base[0], stride_bytes[0]};
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state_q     <= CTRL_IDLE;
-            core_start  <= 1'b0;
-            req_load_q  <= 1'b0;
-            req_load_kv <= 1'b0;
-            req_store_o <= 1'b0;
-            swap_banks  <= 1'b0;
-            req_row     <= '0;
-            req_tile_base <= '0;
-            i_row_q     <= '0;
-            j_tile_q    <= '0;
-            prefetch_q  <= 1'b0;
-            busy        <= 1'b0;
-            done_w1c    <= 1'b0;
-            error_q     <= 1'b0;
-            error_o     <= 1'b0;
+            state_q       <= CTRL_IDLE;
+            core_start    <= 1'b0;
+            req_load_q    <= 1'b0;
+            req_load_kv   <= 1'b0;
+            req_store_o   <= 1'b0;
+            req_row       <= '0;
+            i_row_q       <= '0;
+            busy          <= 1'b0;
+            done_w1c      <= 1'b0;
+            error_q       <= 1'b0;
+            error_o       <= 1'b0;
+            cycle_count_q <= '0;
         end else begin
+            // Default pulses cleared every cycle.
             core_start  <= 1'b0;
             req_load_q  <= 1'b0;
             req_load_kv <= 1'b0;
             req_store_o <= 1'b0;
-            swap_banks  <= 1'b0;
             done_w1c    <= 1'b0;
+
+            // Global cycle counter accumulates the entire START window
+            // (the user-visible REG_CYCLES is the whole-task latency, not
+            // the last row's compute slice).
+            if (busy)
+                cycle_count_q <= cycle_count_q + 32'd1;
 
             case (state_q)
                 CTRL_IDLE: begin
                     if (start_pulse) begin
-                        busy     <= 1'b1;
-                        i_row_q  <= '0;
-                        j_tile_q <= '0;
-                        error_q  <= 1'b0;
-                        state_q  <= CTRL_LOAD_Q;
+                        busy          <= 1'b1;
+                        i_row_q       <= '0;
+                        error_q       <= 1'b0;
+                        cycle_count_q <= '0;
+                        state_q       <= CTRL_LOAD_KV;
                     end else begin
                         busy <= 1'b0;
                     end
+                end
+
+                CTRL_LOAD_KV: begin
+                    req_load_kv <= 1'b1;
+                    state_q     <= CTRL_WAIT_KV;
+                end
+
+                CTRL_WAIT_KV: begin
+                    if (load_done) state_q <= CTRL_LOAD_Q;
                 end
 
                 CTRL_LOAD_Q: begin
@@ -120,22 +137,7 @@ module fa_ctrl
                 end
 
                 CTRL_WAIT_Q: begin
-                    if (load_done) begin
-                        j_tile_q <= '0;
-                        state_q  <= CTRL_LOAD_KV;
-                    end
-                end
-
-                CTRL_LOAD_KV: begin
-                    req_tile_base <= j_tile_q[7:0];
-                    req_load_kv   <= 1'b1;
-                    state_q       <= CTRL_WAIT_KV;
-                end
-
-                CTRL_WAIT_KV: begin
-                    if (load_done) begin
-                        state_q <= CTRL_START_CORE;
-                    end
+                    if (load_done) state_q <= CTRL_START_CORE;
                 end
 
                 CTRL_START_CORE: begin
@@ -159,34 +161,15 @@ module fa_ctrl
                 end
 
                 CTRL_WAIT_O: begin
-                    if (store_done) begin
-                        state_q <= CTRL_NEXT_TILE;
-                    end
-                end
-
-                CTRL_NEXT_TILE: begin
-                    if ((j_tile_q + BC) >= N) begin
-                        // No more tiles for this row
-                        state_q <= CTRL_NEXT_ROW;
-                    end else if (causal_en && (j_tile_q + BC) > i_row_q) begin
-                        // Remaining tiles are masked, skip
-                        state_q <= CTRL_NEXT_ROW;
-                    end else begin
-                        j_tile_q   <= j_tile_q + BC;
-                        swap_banks <= 1'b1;
-                        // Check if next tile needs prefetch (can overlap with core)
-                        prefetch_q <= 1'b0;
-                        state_q    <= CTRL_LOAD_KV;
-                    end
+                    if (store_done) state_q <= CTRL_NEXT_ROW;
                 end
 
                 CTRL_NEXT_ROW: begin
                     if (i_row_q >= N - 1) begin
                         state_q <= CTRL_DONE;
                     end else begin
-                        i_row_q  <= i_row_q + 9'd1;
-                        j_tile_q <= '0;
-                        state_q  <= CTRL_LOAD_Q;
+                        i_row_q <= i_row_q + 9'd1;
+                        state_q <= CTRL_LOAD_Q;
                     end
                 end
 

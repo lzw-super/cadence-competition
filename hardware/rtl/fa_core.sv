@@ -1,12 +1,12 @@
-// FlashAttention compute core — refactored from fa_top with memory-request
-// interface for AXI/DMA integration.
+// FlashAttention compute core — single-row engine.
+//
+// Each START pulse processes ONE Q row against all K/V rows resident in the
+// external buffer. The current row index (used for causal masking) is supplied
+// by the orchestration FSM via i_row_in. The outer fa_ctrl loops over rows.
 //
 // FSM: IDLE -> SETUP_Q -> COMPUTE_SCORES -> FIND_MAX -> ALPHA_REQ/WAIT
 //     -> RESCALE -> P_REQ -> P_WAIT (3 cycles/token, bj advance merged)
-//     -> NEXT_TILE (skip masked) -> ... -> NORM_REQ/WAIT -> WRITEBACK
-//     -> NEXT_ROW -> ... -> DONE
-//
-// Performance: ~170k cycles for N=256, causal=True.
+//     -> NEXT_TILE (skip masked) -> ... -> NORM_REQ/WAIT -> WRITEBACK -> DONE
 
 `timescale 1ns/1ps
 
@@ -19,6 +19,7 @@ module fa_core
     // Control
     input  logic         start,
     input  logic         causal_en,
+    input  logic [8:0]   i_row_in,      // current Q row, set by fa_ctrl
     output logic         busy,
     output logic         done_o,
     output logic         error_o,
@@ -66,7 +67,6 @@ module fa_core
         S_NORM_REQ,
         S_NORM_WAIT,
         S_WRITEBACK,
-        S_NEXT_ROW,
         S_DONE
     } state_t;
 
@@ -75,7 +75,7 @@ module fa_core
     // ============================================================
     // Counters / row state
     // ============================================================
-    logic [8:0]  i_row_q;
+    logic [8:0]  i_row_q;     // latched at START from i_row_in
     logic [8:0]  j_tile_q;
     logic [6:0]  bj_q;
 
@@ -205,11 +205,7 @@ module fa_core
             end
             S_NORM_REQ:                                   state_d = S_NORM_WAIT;
             S_NORM_WAIT:      if (nr_done)                state_d = S_WRITEBACK;
-            S_WRITEBACK:                                  state_d = S_NEXT_ROW;
-            S_NEXT_ROW: begin
-                if (i_row_q >= N - 1)                     state_d = S_DONE;
-                else                                      state_d = S_SETUP_Q;
-            end
+            S_WRITEBACK:                                  state_d = S_DONE;
             S_DONE:                                       state_d = S_IDLE;
             default:                                      state_d = S_IDLE;
         endcase
@@ -255,7 +251,7 @@ module fa_core
                 S_IDLE: begin
                     if (start) begin
                         busy        <= 1'b1;
-                        i_row_q     <= '0;
+                        i_row_q     <= i_row_in;
                         cycle_count <= '0;
                         error_q     <= 1'b0;
                         rd_bytes    <= '0;
@@ -379,10 +375,6 @@ module fa_core
                 S_WRITEBACK: begin
                     // o_row_wr_en/o_row_data are combinational
                     wr_bytes <= wr_bytes + 32'(D * 2);
-                end
-
-                S_NEXT_ROW: begin
-                    i_row_q <= i_row_q + 9'd1;
                 end
 
                 S_DONE: begin

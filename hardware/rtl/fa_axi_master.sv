@@ -230,7 +230,14 @@ module fa_axi_master
 
                 // ====================================================
                 DMA_W: begin
-                    if (wr_data_valid && !m_axi_wvalid) begin
+                    // Sample new wr_data only when:
+                    //   - producer asserts wr_data_valid
+                    //   - AXI bus is idle (no in-flight beat)
+                    //   - we did not just complete a handshake last cycle
+                    //     (gives producer one cycle to update wr_data after
+                    //      seeing wr_data_ready pulse; otherwise we would
+                    //      re-sample the stale combinational wr_data)
+                    if (wr_data_valid && !m_axi_wvalid && !wr_data_ready) begin
                         m_axi_wvalid <= 1'b1;
                         m_axi_wdata  <= wr_data;
                         m_axi_wstrb  <= 4'hF;

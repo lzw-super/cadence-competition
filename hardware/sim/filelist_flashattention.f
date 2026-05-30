@@ -13,6 +13,9 @@
 ../rtl/fa_axi_lite_slave.sv
 ../rtl/fa_axi_master.sv
 ../rtl/fa_buf_ctrl.sv
+../rtl/fa_ctrl.sv
+../rtl/fa_ip_top.sv
 
 # Testbench
-../tb/tb_flash_attention.sv
+../tb/axi_mem_model.sv
+../tb/tb_fa_ip_top.sv

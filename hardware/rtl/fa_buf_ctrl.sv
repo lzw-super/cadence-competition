@@ -1,5 +1,9 @@
-// K/V ping-pong buffer controller for FlashAttention.
-// Manages SRAM banks, DMA load/store, and core memory interface.
+// KV/Q/O buffer controller for FlashAttention.
+//
+// Whole-sequence resident KV: a single K and V SRAM each hold all N rows.
+// fa_core indexes K/V with the absolute row index (j_tile + bj), so SRAM is
+// addressed directly without a tile-base offset. Ping-pong banks were removed
+// because there is no second tile to prefetch into.
 
 `timescale 1ns/1ps
 
@@ -19,14 +23,11 @@ module fa_buf_ctrl
     // Control requests (from fa_ctrl)
     input  logic        req_load_q,
     input  logic [7:0]  req_row,
-    input  logic        req_load_kv,
-    input  logic [7:0]  req_tile_base,
+    input  logic        req_load_kv,   // pulse: load the whole N*D K and V once
     output logic        load_done,
 
     input  logic        req_store_o,
     output logic        store_done,
-
-    input  logic        swap_banks,
 
     // AXI Master command interface
     output logic        cmd_valid,
@@ -58,42 +59,23 @@ module fa_buf_ctrl
 );
 
     // ============================================================
-    // SRAM banks
+    // SRAM banks — single K and V each, sized N*D
     // ============================================================
-    logic signed [DATA_W-1:0] k_a [0:KV_BUF_DEPTH-1];
-    logic signed [DATA_W-1:0] k_b [0:KV_BUF_DEPTH-1];
-    logic signed [DATA_W-1:0] v_a [0:KV_BUF_DEPTH-1];
-    logic signed [DATA_W-1:0] v_b [0:KV_BUF_DEPTH-1];
-    logic signed [DATA_W-1:0] q_buf_r  [0:D-1];
-    logic signed [DATA_W-1:0] o_buf_r  [0:D-1];
-
-    logic       bank_sel_q;
-    logic [7:0] tile_base_q;
+    logic signed [DATA_W-1:0] k_mem   [0:KV_BUF_DEPTH-1];
+    logic signed [DATA_W-1:0] v_mem   [0:KV_BUF_DEPTH-1];
+    logic signed [DATA_W-1:0] q_buf_r [0:D-1];
+    logic signed [DATA_W-1:0] o_buf_r [0:D-1];
 
     // ============================================================
-    // Core read mux
+    // Core read mux — absolute row addressing
     // ============================================================
-    logic [6:0] k_local, v_local;
-
-    assign k_local = k_row_addr[6:0] - tile_base_q[6:0];
-    assign v_local = v_row_addr[6:0] - tile_base_q[6:0];
-
     always_comb begin
         for (int k = 0; k < D; k++) begin
-            if (!bank_sel_q) begin
-                k_rdata[k] = k_a[k_local * D + k];
-                v_rdata[k] = v_a[v_local * D + k];
-            end else begin
-                k_rdata[k] = k_b[k_local * D + k];
-                v_rdata[k] = v_b[v_local * D + k];
-            end
-            q_buf[k] = q_buf_r[k];
+            k_rdata[k] = k_mem[k_row_addr * D + k];
+            v_rdata[k] = v_mem[v_row_addr * D + k];
+            q_buf[k]   = q_buf_r[k];
         end
     end
-
-    // ============================================================
-    // O buffer capture from core (merged into main always_ff)
-    // ============================================================
 
     // ============================================================
     // Internal DMA FSM
@@ -108,11 +90,8 @@ module fa_buf_ctrl
     } bc_state_t;
 
     bc_state_t bc_state_q;
-    logic [12:0] dma_elem_q;
+    logic [14:0] dma_elem_q;   // wide enough for N*D = 16384
     logic [5:0]  o_beat_q;
-    logic        inactive;
-
-    assign inactive = ~bank_sel_q;
 
     logic [5:0] o_idx;
     assign o_idx = o_beat_q * 2;
@@ -120,6 +99,12 @@ module fa_buf_ctrl
     // ============================================================
     // Combinational: AXI command & write data outputs
     // ============================================================
+    // K and V each occupy N rows = N * stride_bytes. cmd_bytes is 16-bit
+    // (max 65535), so for default N=256, D=64 the load fits in one command
+    // (32768 bytes per tensor). The AXI master internally chains AXI bursts.
+    logic [15:0] kv_load_bytes;
+    assign kv_load_bytes = 16'(N * D * 2);
+
     always_comb begin
         cmd_valid     = 1'b0;
         cmd_addr      = '0;
@@ -133,25 +118,25 @@ module fa_buf_ctrl
             BC_LOAD_Q: begin
                 cmd_valid    = 1'b1;
                 cmd_addr     = q_base + req_row * stride_bytes;
-                cmd_bytes    = D * 2;
+                cmd_bytes    = 16'(D * 2);
                 cmd_is_write = 1'b0;
             end
             BC_LOAD_K: begin
                 cmd_valid    = 1'b1;
-                cmd_addr     = k_base + req_tile_base * stride_bytes;
-                cmd_bytes    = BC * D * 2;
+                cmd_addr     = k_base;
+                cmd_bytes    = kv_load_bytes;
                 cmd_is_write = 1'b0;
             end
             BC_LOAD_V: begin
                 cmd_valid    = 1'b1;
-                cmd_addr     = v_base + req_tile_base * stride_bytes;
-                cmd_bytes    = BC * D * 2;
+                cmd_addr     = v_base;
+                cmd_bytes    = kv_load_bytes;
                 cmd_is_write = 1'b0;
             end
             BC_STORE_O: begin
                 cmd_valid    = 1'b1;
                 cmd_addr     = o_base + req_row * stride_bytes;
-                cmd_bytes    = D * 2;
+                cmd_bytes    = 16'(D * 2);
                 cmd_is_write = 1'b1;
             end
             BC_STORE_WAIT: begin
@@ -159,6 +144,7 @@ module fa_buf_ctrl
                 wr_data = {o_buf_r[o_idx + 1], o_buf_r[o_idx]};
                 wr_last = (o_beat_q == D/2 - 1);
             end
+            default: ;
         endcase
     end
 
@@ -168,15 +154,13 @@ module fa_buf_ctrl
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             bc_state_q  <= BC_IDLE;
-            bank_sel_q  <= 1'b0;
-            tile_base_q <= '0;
             dma_elem_q  <= '0;
             o_beat_q    <= '0;
             load_done   <= 1'b0;
             store_done  <= 1'b0;
             for (int i = 0; i < KV_BUF_DEPTH; i++) begin
-                k_a[i] <= '0; k_b[i] <= '0;
-                v_a[i] <= '0; v_b[i] <= '0;
+                k_mem[i] <= '0;
+                v_mem[i] <= '0;
             end
             for (int i = 0; i < D; i++) begin
                 q_buf_r[i] <= '0;
@@ -196,10 +180,6 @@ module fa_buf_ctrl
                 BC_IDLE: begin
                     dma_elem_q <= '0;
                     o_beat_q   <= '0;
-                    if (swap_banks) begin
-                        bank_sel_q  <= ~bank_sel_q;
-                        tile_base_q <= req_tile_base;
-                    end
                     if (req_load_q)
                         bc_state_q <= BC_LOAD_Q;
                     else if (req_load_kv)
@@ -210,9 +190,9 @@ module fa_buf_ctrl
 
                 BC_LOAD_Q: begin
                     if (rd_data_valid) begin
-                        q_buf_r[dma_elem_q]     <= rd_data[15:0];
-                        q_buf_r[dma_elem_q + 1] <= rd_data[31:16];
-                        dma_elem_q <= dma_elem_q + 2;
+                        q_buf_r[dma_elem_q[6:0]]     <= rd_data[15:0];
+                        q_buf_r[dma_elem_q[6:0] + 1] <= rd_data[31:16];
+                        dma_elem_q <= dma_elem_q + 15'd2;
                         if (rd_last) begin
                             bc_state_q <= BC_IDLE;
                             load_done  <= 1'b1;
@@ -222,14 +202,9 @@ module fa_buf_ctrl
 
                 BC_LOAD_K: begin
                     if (rd_data_valid) begin
-                        if (!inactive) begin
-                            k_b[dma_elem_q]     <= rd_data[15:0];
-                            k_b[dma_elem_q + 1] <= rd_data[31:16];
-                        end else begin
-                            k_a[dma_elem_q]     <= rd_data[15:0];
-                            k_a[dma_elem_q + 1] <= rd_data[31:16];
-                        end
-                        dma_elem_q <= dma_elem_q + 2;
+                        k_mem[dma_elem_q]     <= rd_data[15:0];
+                        k_mem[dma_elem_q + 1] <= rd_data[31:16];
+                        dma_elem_q <= dma_elem_q + 15'd2;
                         if (rd_last) begin
                             bc_state_q <= BC_LOAD_V;
                             dma_elem_q <= '0;
@@ -239,14 +214,9 @@ module fa_buf_ctrl
 
                 BC_LOAD_V: begin
                     if (rd_data_valid) begin
-                        if (!inactive) begin
-                            v_b[dma_elem_q]     <= rd_data[15:0];
-                            v_b[dma_elem_q + 1] <= rd_data[31:16];
-                        end else begin
-                            v_a[dma_elem_q]     <= rd_data[15:0];
-                            v_a[dma_elem_q + 1] <= rd_data[31:16];
-                        end
-                        dma_elem_q <= dma_elem_q + 2;
+                        v_mem[dma_elem_q]     <= rd_data[15:0];
+                        v_mem[dma_elem_q + 1] <= rd_data[31:16];
+                        dma_elem_q <= dma_elem_q + 15'd2;
                         if (rd_last) begin
                             bc_state_q <= BC_IDLE;
                             load_done  <= 1'b1;
@@ -267,7 +237,7 @@ module fa_buf_ctrl
                             bc_state_q <= BC_IDLE;
                             store_done <= 1'b1;
                         end else begin
-                            o_beat_q <= o_beat_q + 1;
+                            o_beat_q <= o_beat_q + 6'd1;
                         end
                     end
                 end

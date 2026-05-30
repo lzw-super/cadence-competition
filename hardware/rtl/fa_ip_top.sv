@@ -76,11 +76,12 @@ module fa_ip_top
     // ctrl -> core
     logic        core_start;
     logic        core_busy, core_done, core_error;
-    logic [31:0] core_cycles;
+    logic [31:0] ctrl_cycles;
+    logic [8:0]  cur_row_w;
 
     // ctrl -> buf_ctrl
-    logic        req_load_q, req_load_kv, req_store_o, swap_banks;
-    logic [7:0]  req_row, req_tile_base;
+    logic        req_load_q, req_load_kv, req_store_o;
+    logic [7:0]  req_row;
     logic        load_done, store_done;
 
     // DMA <-> buf_ctrl
@@ -161,7 +162,7 @@ module fa_ip_top
         .reg_stride_bytes(stride_bytes_reg),
         .reg_neg_large(neg_large_reg),
         .reg_scale(scale_reg),
-        .reg_cycles(core_cycles)
+        .reg_cycles(ctrl_cycles)
     );
 
     // ============================================================
@@ -202,10 +203,9 @@ module fa_ip_top
         .v_base(v_base_full), .o_base(o_base_full),
         .stride_bytes(stride_bytes_reg),
         .req_load_q(req_load_q), .req_row(req_row),
-        .req_load_kv(req_load_kv), .req_tile_base(req_tile_base),
+        .req_load_kv(req_load_kv),
         .load_done(load_done),
         .req_store_o(req_store_o), .store_done(store_done),
-        .swap_banks(swap_banks),
         .cmd_valid(cmd_valid), .cmd_ready(cmd_ready),
         .cmd_addr(cmd_addr), .cmd_bytes(cmd_bytes),
         .cmd_is_write(cmd_is_write),
@@ -226,8 +226,9 @@ module fa_ip_top
     fa_core u_core (
         .clk(clk), .rst_n(rst_n),
         .start(core_start), .causal_en(causal_en),
+        .i_row_in(cur_row_w),
         .busy(core_busy), .done_o(core_done), .error_o(core_error),
-        .cycle_count(core_cycles),
+        .cycle_count(),
         .q_buf(q_buf),
         .k_row_addr(k_row_addr), .k_rdata(k_rdata),
         .v_row_addr(v_row_addr), .v_rdata(v_rdata),
@@ -248,16 +249,16 @@ module fa_ip_top
         .stride_bytes(stride_bytes_reg),
         .busy(ctrl_busy), .done_w1c(ctrl_done_w1c),
         .error_o(ctrl_error),
+        .cycles_o(ctrl_cycles),
         .core_start(core_start),
         .core_busy(core_busy), .core_done(core_done),
         .core_error(core_error),
         .req_load_q(req_load_q), .req_row(req_row),
-        .req_load_kv(req_load_kv), .req_tile_base(req_tile_base),
+        .req_load_kv(req_load_kv),
         .load_done(load_done),
         .req_store_o(req_store_o), .store_done(store_done),
-        .swap_banks(swap_banks),
         .dma_done(dma_done),
-        .cur_row(), .cur_tile()
+        .cur_row(cur_row_w)
     );
 
 endmodule

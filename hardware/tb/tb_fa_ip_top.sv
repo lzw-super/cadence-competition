@@ -199,7 +199,8 @@ module tb_fa_ip_top;
         axi_lite_write(32'(REG_O_BASE_H), 32'h0000_0000);
         axi_lite_write(32'(REG_STRIDE_BYTES), 32'(D * 2));  // 128 bytes
         axi_lite_write(32'(REG_NEG_LARGE), 32'(Q8_8_MIN));
-        axi_lite_write(32'(REG_SCALE), 32'(Q8_8_SCALE / D));
+        // scale = 1 / sqrt(d) in Q8.8 — for d=64, sqrt(d)=8, so scale_q = 256/8 = 32
+        axi_lite_write(32'(REG_SCALE), 32'(Q8_8_SCALE / 8));
         axi_lite_write(32'(REG_CFG), 32'h1);  // causal_en=1
 
         // ---- Verify CSR read-back ----
@@ -233,9 +234,9 @@ module tb_fa_ip_top;
                 end
                 poll_count++;
                 if (poll_count % 500000 == 0) begin
-                    $display("[DBG] poll=%0d t=%0t ctrl_state=%0d core_busy=%b dma_state=%0d cur_row=%0d cur_tile=%0d",
+                    $display("[DBG] poll=%0d t=%0t ctrl_state=%0d core_busy=%b dma_state=%0d cur_row=%0d core_j=%0d",
                         poll_count, $time, dut.u_ctrl.state_q, dut.core_busy,
-                        dut.u_dma.state_q, dut.u_ctrl.i_row_q, dut.u_ctrl.j_tile_q);
+                        dut.u_dma.state_q, dut.u_ctrl.i_row_q, dut.u_core.j_tile_q);
                 end
                 if (poll_count > 30_000_000) begin
                     $display("[FAIL] Timeout polling STATUS");
