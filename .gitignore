@@ -17,9 +17,13 @@ venv/
 # Test vectors (generated, can be regenerated)
 software/test_vectors/
 
+# Generated LUT reference dump (from check_exp_lut.py)
+software/fa_exp_lut.hex.py
+
 # IDE
 .vscode/
 .idea/
+.history/
 *.swp
 *.swo
 

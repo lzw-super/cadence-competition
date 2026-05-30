@@ -1,52 +1,316 @@
 {
   "pass": true,
-  "tile_sweep": [
-    {
-      "Br": 1,
-      "Bc": 64,
-      "mae": 6.031824194148309e-05,
-      "max_ae": 0.0009962998184465666,
-      "worst_row": 2,
-      "worst_elem": 63,
-      "pass": true
-    },
-    {
-      "Br": 1,
-      "Bc": 32,
-      "mae": 6.031824194148331e-05,
-      "max_ae": 0.0009962998184465666,
-      "worst_row": 2,
-      "worst_elem": 63,
-      "pass": true
-    },
-    {
-      "Br": 4,
-      "Bc": 64,
-      "mae": 6.031824194148309e-05,
-      "max_ae": 0.0009962998184465666,
-      "worst_row": 2,
-      "worst_elem": 63,
-      "pass": true
-    },
-    {
-      "Br": 4,
-      "Bc": 32,
-      "mae": 6.031824194148331e-05,
-      "max_ae": 0.0009962998184465666,
-      "worst_row": 2,
-      "worst_elem": 63,
-      "pass": true
-    },
-    {
-      "Br": 8,
-      "Bc": 32,
-      "mae": 6.031824194148337e-05,
-      "max_ae": 0.0009962998184465666,
-      "worst_row": 2,
-      "worst_elem": 63,
-      "pass": true
-    }
-  ],
+  "tile_sweep": {
+    "configs": [
+      {
+        "case": "random",
+        "Br": 1,
+        "Bc": 64,
+        "mae": 6.031824194148309e-05,
+        "max_ae": 0.0009962998184465666,
+        "worst_row": 2,
+        "worst_elem": 63,
+        "pass": true
+      },
+      {
+        "case": "random",
+        "Br": 1,
+        "Bc": 32,
+        "mae": 6.031824194148331e-05,
+        "max_ae": 0.0009962998184465666,
+        "worst_row": 2,
+        "worst_elem": 63,
+        "pass": true
+      },
+      {
+        "case": "random",
+        "Br": 4,
+        "Bc": 64,
+        "mae": 6.031824194148309e-05,
+        "max_ae": 0.0009962998184465666,
+        "worst_row": 2,
+        "worst_elem": 63,
+        "pass": true
+      },
+      {
+        "case": "random",
+        "Br": 4,
+        "Bc": 32,
+        "mae": 6.031824194148331e-05,
+        "max_ae": 0.0009962998184465666,
+        "worst_row": 2,
+        "worst_elem": 63,
+        "pass": true
+      },
+      {
+        "case": "random",
+        "Br": 8,
+        "Bc": 32,
+        "mae": 6.031824194148337e-05,
+        "max_ae": 0.0009962998184465666,
+        "worst_row": 2,
+        "worst_elem": 63,
+        "pass": true
+      },
+      {
+        "case": "zeros",
+        "Br": 1,
+        "Bc": 64,
+        "mae": 0.0,
+        "max_ae": 0.0,
+        "worst_row": 0,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "zeros",
+        "Br": 1,
+        "Bc": 32,
+        "mae": 0.0,
+        "max_ae": 0.0,
+        "worst_row": 0,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "zeros",
+        "Br": 4,
+        "Bc": 64,
+        "mae": 0.0,
+        "max_ae": 0.0,
+        "worst_row": 0,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "zeros",
+        "Br": 4,
+        "Bc": 32,
+        "mae": 0.0,
+        "max_ae": 0.0,
+        "worst_row": 0,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "zeros",
+        "Br": 8,
+        "Bc": 32,
+        "mae": 0.0,
+        "max_ae": 0.0,
+        "worst_row": 0,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "ones",
+        "Br": 1,
+        "Bc": 64,
+        "mae": 8.518305418675487e-16,
+        "max_ae": 2.9976021664879227e-15,
+        "worst_row": 218,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "ones",
+        "Br": 1,
+        "Bc": 32,
+        "mae": 8.518305418675487e-16,
+        "max_ae": 2.9976021664879227e-15,
+        "worst_row": 218,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "ones",
+        "Br": 4,
+        "Bc": 64,
+        "mae": 8.518305418675487e-16,
+        "max_ae": 2.9976021664879227e-15,
+        "worst_row": 218,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "ones",
+        "Br": 4,
+        "Bc": 32,
+        "mae": 8.518305418675487e-16,
+        "max_ae": 2.9976021664879227e-15,
+        "worst_row": 218,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "ones",
+        "Br": 8,
+        "Bc": 32,
+        "mae": 8.518305418675487e-16,
+        "max_ae": 2.9976021664879227e-15,
+        "worst_row": 218,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "incremental",
+        "Br": 1,
+        "Bc": 64,
+        "mae": 8.613308439122982e-06,
+        "max_ae": 4.917548868280108e-05,
+        "worst_row": 160,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "incremental",
+        "Br": 1,
+        "Bc": 32,
+        "mae": 8.613308439126037e-06,
+        "max_ae": 4.917548868281496e-05,
+        "worst_row": 160,
+        "worst_elem": 48,
+        "pass": true
+      },
+      {
+        "case": "incremental",
+        "Br": 4,
+        "Bc": 64,
+        "mae": 8.613308439122982e-06,
+        "max_ae": 4.917548868280108e-05,
+        "worst_row": 160,
+        "worst_elem": 0,
+        "pass": true
+      },
+      {
+        "case": "incremental",
+        "Br": 4,
+        "Bc": 32,
+        "mae": 8.613308439126037e-06,
+        "max_ae": 4.917548868281496e-05,
+        "worst_row": 160,
+        "worst_elem": 48,
+        "pass": true
+      },
+      {
+        "case": "incremental",
+        "Br": 8,
+        "Bc": 32,
+        "mae": 8.613308439126155e-06,
+        "max_ae": 4.917548868281496e-05,
+        "worst_row": 160,
+        "worst_elem": 48,
+        "pass": true
+      },
+      {
+        "case": "extreme",
+        "Br": 1,
+        "Bc": 64,
+        "mae": 5.2017382949245184e-05,
+        "max_ae": 0.00061931256758627,
+        "worst_row": 10,
+        "worst_elem": 62,
+        "pass": true
+      },
+      {
+        "case": "extreme",
+        "Br": 1,
+        "Bc": 32,
+        "mae": 5.201738294924499e-05,
+        "max_ae": 0.00061931256758627,
+        "worst_row": 10,
+        "worst_elem": 62,
+        "pass": true
+      },
+      {
+        "case": "extreme",
+        "Br": 4,
+        "Bc": 64,
+        "mae": 5.2017382949245184e-05,
+        "max_ae": 0.00061931256758627,
+        "worst_row": 10,
+        "worst_elem": 62,
+        "pass": true
+      },
+      {
+        "case": "extreme",
+        "Br": 4,
+        "Bc": 32,
+        "mae": 5.201738294924499e-05,
+        "max_ae": 0.00061931256758627,
+        "worst_row": 10,
+        "worst_elem": 62,
+        "pass": true
+      },
+      {
+        "case": "extreme",
+        "Br": 8,
+        "Bc": 32,
+        "mae": 5.201738294924509e-05,
+        "max_ae": 0.00061931256758627,
+        "worst_row": 10,
+        "worst_elem": 62,
+        "pass": true
+      },
+      {
+        "case": "small_values",
+        "Br": 1,
+        "Bc": 64,
+        "mae": 9.458622967704525e-07,
+        "max_ae": 1.0241080953136473e-05,
+        "worst_row": 10,
+        "worst_elem": 54,
+        "pass": true
+      },
+      {
+        "case": "small_values",
+        "Br": 1,
+        "Bc": 32,
+        "mae": 9.458622967704605e-07,
+        "max_ae": 1.0241080953136473e-05,
+        "worst_row": 10,
+        "worst_elem": 54,
+        "pass": true
+      },
+      {
+        "case": "small_values",
+        "Br": 4,
+        "Bc": 64,
+        "mae": 9.458622967704525e-07,
+        "max_ae": 1.0241080953136473e-05,
+        "worst_row": 10,
+        "worst_elem": 54,
+        "pass": true
+      },
+      {
+        "case": "small_values",
+        "Br": 4,
+        "Bc": 32,
+        "mae": 9.458622967704605e-07,
+        "max_ae": 1.0241080953136473e-05,
+        "worst_row": 10,
+        "worst_elem": 54,
+        "pass": true
+      },
+      {
+        "case": "small_values",
+        "Br": 8,
+        "Bc": 32,
+        "mae": 9.458622967704628e-07,
+        "max_ae": 1.0241080953136473e-05,
+        "worst_row": 10,
+        "worst_elem": 54,
+        "pass": true
+      }
+    ],
+    "worst_mae": 6.031824194148337e-05,
+    "worst_max_ae": 0.0009962998184465666,
+    "worst_combo": [
+      "random",
+      1,
+      64
+    ]
+  },
   "hardware": [
     {
       "model": "hardware",

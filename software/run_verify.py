@@ -53,27 +53,48 @@ def golden_from_quantized_input(Q, K, V, causal=True, scale=None):
 
 
 def run_tile_sweep(vectors, scale):
-    """Item 1: Tile sweep across multiple Br/Bc configs."""
+    """Item 1: Tile sweep across ALL test cases x ALL tile configs (6 x 5 = 30)."""
     print(f"\n{'─'*70}")
-    print("  [1] Tiled Model Tile Sweep")
+    print("  [1] Tiled Model Tile Sweep (full case x tile matrix)")
     print(f"{'─'*70}")
     all_pass = True
     results = []
-    Q, K, V = vectors["random"]
-    O_ref = golden_from_quantized_input(Q, K, V, scale=scale)
+    worst_mae = 0.0
+    worst_max_ae = 0.0
+    worst_combo = None
 
-    print(f"  {'Br×Bc':<10} {'MAE':>8} {'MaxAE':>8} {'Status':>8}")
-    for Br, Bc in TILE_CONFIGS:
-        O_t = flash_attention_tiled_fixed(Q, K, V, Br=Br, Bc=Bc, scale=scale)
-        mae, max_ae, _, wr, we = compute_errors(O_ref, O_t)
-        ok = mae <= MAE_THRESH and max_ae <= MAXAE_THRESH
-        if not ok:
-            all_pass = False
-        tag = "PASS" if ok else "FAIL"
-        print(f"  {Br}×{Bc:<6} {mae:>8.5f} {max_ae:>8.5f} {tag:>8}")
-        results.append({"Br": Br, "Bc": Bc, "mae": mae, "max_ae": max_ae,
-                        "worst_row": wr, "worst_elem": we, "pass": ok})
-    return all_pass, results
+    print(f"  {'Case':<14} {'Br×Bc':<10} {'MAE':>9} {'MaxAE':>9} {'Status':>8}")
+    for case_name, (Q, K, V) in vectors.items():
+        O_ref = golden_from_quantized_input(Q, K, V, scale=scale)
+        for Br, Bc in TILE_CONFIGS:
+            O_t = flash_attention_tiled_fixed(Q, K, V, Br=Br, Bc=Bc, scale=scale)
+            mae, max_ae, _, wr, we = compute_errors(O_ref, O_t)
+            ok = mae <= MAE_THRESH and max_ae <= MAXAE_THRESH
+            if not ok:
+                all_pass = False
+            if mae > worst_mae:
+                worst_mae = mae
+            if max_ae > worst_max_ae:
+                worst_max_ae = max_ae
+                worst_combo = (case_name, Br, Bc)
+            tag = "PASS" if ok else "FAIL"
+            print(f"  {case_name:<14} {Br}×{Bc:<6} {mae:>9.6f} {max_ae:>9.6f} {tag:>8}")
+            results.append({
+                "case": case_name, "Br": Br, "Bc": Bc,
+                "mae": mae, "max_ae": max_ae,
+                "worst_row": wr, "worst_elem": we, "pass": ok,
+            })
+
+    print(f"\n  worst MAE   = {worst_mae:.6f}")
+    print(f"  worst MaxAE = {worst_max_ae:.6f}"
+          + (f"  ({worst_combo[0]} Br={worst_combo[1]} Bc={worst_combo[2]})"
+             if worst_combo else ""))
+    return all_pass, {
+        "configs": results,
+        "worst_mae": worst_mae,
+        "worst_max_ae": worst_max_ae,
+        "worst_combo": worst_combo,
+    }
 
 
 def run_hardware_tests(vectors, scale):
