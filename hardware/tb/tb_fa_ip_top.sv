@@ -148,7 +148,28 @@ module tb_fa_ip_top;
     // Main test sequence
     // ============================================================
     initial begin
+        string test_name;
+        string vec_dir_arg;
+        string vec_base;
+        string q_path, k_path, v_path, o_path;
+
         pass_count = 0; fail_count = 0;
+
+        // ---- Resolve test vector path ----
+        // +TEST=<name>          : random|zeros|ones|incremental|extreme|small_values
+        // +VEC_DIR=<path>       : optional override of base hex directory
+        if (!$value$plusargs("TEST=%s", test_name))
+            test_name = "random";
+        if (!$value$plusargs("VEC_DIR=%s", vec_dir_arg))
+            vec_dir_arg = "../../software/test_vectors/hex";
+
+        // 顶层 hex/ 下旧的 Q.hex/K.hex/V.hex/O_ref.hex 已弃用，所有向量都走子目录
+        vec_base = {vec_dir_arg, "/", test_name};
+        q_path = {vec_base, "/Q.hex"};
+        k_path = {vec_base, "/K.hex"};
+        v_path = {vec_base, "/V.hex"};
+        o_path = {vec_base, "/O_ref.hex"};
+        $display("[INFO] Test vector: %s (dir=%s)", test_name, vec_base);
 
         // Initialize AXI-Lite bus
         s_axi_awvalid = 1'b0; s_axi_awaddr = '0;
@@ -164,18 +185,17 @@ module tb_fa_ip_top;
         repeat(3) @(posedge clk);
 
         // ---- Load test vectors into memory model ----
-        // Each tensor: 256 rows * 128 elements * 2 bytes = 64KB (0x10000)
         $display("[INFO] Loading Q/K/V hex vectors into memory model");
-        load_hex_to_mem("../../software/test_vectors/hex/Q.hex", 64'h0001_0000);
-        load_hex_to_mem("../../software/test_vectors/hex/K.hex", 64'h0002_0000);
-        load_hex_to_mem("../../software/test_vectors/hex/V.hex", 64'h0003_0000);
+        load_hex_to_mem(q_path, 64'h0001_0000);
+        load_hex_to_mem(k_path, 64'h0002_0000);
+        load_hex_to_mem(v_path, 64'h0003_0000);
 
         // ---- Load golden O for comparison ----
         begin
             int fd;
-            fd = $fopen("../../software/test_vectors/hex/O_ref.hex", "r");
+            fd = $fopen(o_path, "r");
             if (fd == 0) begin
-                $display("[FAIL] Cannot open golden O vector");
+                $display("[FAIL] Cannot open golden O vector: %s", o_path);
                 $finish;
             end
             for (int i = 0; i < N*D; i++) begin
@@ -245,11 +265,15 @@ module tb_fa_ip_top;
             end
         end
 
-        // ---- Read CYCLES register ----
+        // ---- Read CYCLES + bandwidth counters ----
         begin
-            logic [31:0] cycles;
-            axi_lite_read(32'(REG_CYCLES), cycles);
+            logic [31:0] cycles, rd_bytes, wr_bytes;
+            axi_lite_read(32'(REG_CYCLES),   cycles);
+            axi_lite_read(32'(REG_RD_BYTES), rd_bytes);
+            axi_lite_read(32'(REG_WR_BYTES), wr_bytes);
             $display("[INFO] Cycle count: %0d", cycles);
+            $display("[INFO] DMA bytes  : rd=%0d (%0d KB), wr=%0d (%0d KB)",
+                      rd_bytes, rd_bytes / 1024, wr_bytes, wr_bytes / 1024);
         end
 
         // ---- Read back O from memory model and compare ----
@@ -286,8 +310,8 @@ module tb_fa_ip_top;
                 end
             end
 
-            $display("[INFO] MAE = %0d/256 LSB, MaxAE = %0d LSB",
-                      sum_abs_err / (N*D), max_abs_err);
+            $display("[INFO] MAE = %0.6f LSB (sum=%0d / %0d elems), MaxAE = %0d LSB",
+                      real'(sum_abs_err) / real'(N*D), sum_abs_err, N*D, max_abs_err);
             if (fail_elems == 0)
                 $display("[INFO] All O elements within +/-2 LSB tolerance");
             else

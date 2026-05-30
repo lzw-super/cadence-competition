@@ -40,6 +40,7 @@ module tb_fa_axi_lite;
     logic [31:0] reg_o_base_l, reg_o_base_h;
     logic [31:0] reg_stride_bytes, reg_neg_large, reg_scale;
     logic [31:0] reg_cycles;
+    logic [31:0] reg_rd_bytes, reg_wr_bytes;
 
     // Stimulus
     logic [31:0] rd_val;
@@ -52,35 +53,71 @@ module tb_fa_axi_lite;
     assign reg_done_w1c  = 1'b0;
     assign reg_error     = 1'b0;
     assign reg_cycles    = 32'd12345;
+    assign reg_rd_bytes  = 32'h00ABCDEF;
+    assign reg_wr_bytes  = 32'h00112233;
 
     // ---- AXI tasks ----
     task automatic axi_write(input logic [31:0] addr, input logic [31:0] data);
-        s_axi_awaddr  = addr;
-        s_axi_awvalid = 1;
-        s_axi_wdata   = data;
-        s_axi_wstrb   = 4'hF;
-        s_axi_wvalid  = 1;
-        s_axi_bready  = 1;
-        wait (s_axi_awready && s_axi_wready);
+        int wcnt;
         @(posedge clk);
-        s_axi_awvalid = 0;
-        s_axi_wvalid  = 0;
-        wait (s_axi_bvalid);
-        @(posedge clk);
-        s_axi_bready = 0;
+        s_axi_awaddr  <= addr;
+        s_axi_awvalid <= 1;
+        s_axi_wdata   <= data;
+        s_axi_wstrb   <= 4'hF;
+        s_axi_wvalid  <= 1;
+        s_axi_bready  <= 1;
+        // 等待 AW+W 同拍握手
+        wcnt = 0;
+        do begin
+            @(posedge clk);
+            wcnt++;
+            if (wcnt > 50) begin
+                $display("[FAIL] axi_write 0x%0h hang: awready=%b wready=%b", addr, s_axi_awready, s_axi_wready);
+                $finish;
+            end
+        end while (!(s_axi_awready && s_axi_wready));
+        s_axi_awvalid <= 0;
+        s_axi_wvalid  <= 0;
+        // 等待 B
+        wcnt = 0;
+        do begin
+            @(posedge clk);
+            wcnt++;
+            if (wcnt > 50) begin
+                $display("[FAIL] axi_write 0x%0h B hang", addr);
+                $finish;
+            end
+        end while (!s_axi_bvalid);
+        s_axi_bready <= 0;
     endtask
 
     task automatic axi_read(input logic [31:0] addr, output logic [31:0] data);
-        s_axi_araddr  = addr;
-        s_axi_arvalid = 1;
-        s_axi_rready  = 1;
-        wait (s_axi_arready);
+        int rcnt;
         @(posedge clk);
-        s_axi_arvalid = 0;
-        wait (s_axi_rvalid);
+        s_axi_araddr  <= addr;
+        s_axi_arvalid <= 1;
+        s_axi_rready  <= 1;
+        rcnt = 0;
+        do begin
+            @(posedge clk);
+            rcnt++;
+            if (rcnt > 50) begin
+                $display("[FAIL] axi_read 0x%0h AR hang: arready=%b", addr, s_axi_arready);
+                $finish;
+            end
+        end while (!s_axi_arready);
+        s_axi_arvalid <= 0;
+        rcnt = 0;
+        do begin
+            @(posedge clk);
+            rcnt++;
+            if (rcnt > 50) begin
+                $display("[FAIL] axi_read 0x%0h R hang", addr);
+                $finish;
+            end
+        end while (!s_axi_rvalid);
         data = s_axi_rdata;
-        @(posedge clk);
-        s_axi_rready = 0;
+        s_axi_rready <= 0;
     endtask
 
     task automatic check(input string name, input logic [31:0] actual, input logic [31:0] expected);
@@ -112,6 +149,8 @@ module tb_fa_axi_lite;
         axi_read(32'h04, rd_val); check("STATUS default", rd_val, 32'h0);
         axi_read(32'h08, rd_val); check("CFG default",   rd_val, 32'h0);
         axi_read(32'h40, rd_val); check("CYCLES",        rd_val, 32'd12345);
+        axi_read(32'h44, rd_val); check("RD_BYTES",      rd_val, 32'h00ABCDEF);
+        axi_read(32'h48, rd_val); check("WR_BYTES",      rd_val, 32'h00112233);
         axi_read(32'h34, rd_val); check("STRIDE default", rd_val, 32'(D * 2));
 
         // Test 2: Write/read back Q_BASE

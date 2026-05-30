@@ -77,7 +77,35 @@ module fa_ip_top
     logic        core_start;
     logic        core_busy, core_done, core_error;
     logic [31:0] ctrl_cycles;
+    logic [31:0] core_rd_bytes, core_wr_bytes;
+    logic [31:0] task_rd_bytes_q, task_wr_bytes_q;
     logic [8:0]  cur_row_w;
+
+    // ============================================================
+    // Task-level bandwidth accumulators
+    // core 在 S_IDLE 每次 start 都会重置 rd_bytes/wr_bytes，所以 core 输出
+    // 只反映“最后一行”的累计。这里在 fa_ip_top 跨多行累计，
+    // 仅在 task 起点 (start_pulse) 时清零，在每行 core_done 边沿把
+    // core 输出加进 task 计数。
+    // ============================================================
+    logic core_done_q;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            task_rd_bytes_q <= 32'd0;
+            task_wr_bytes_q <= 32'd0;
+            core_done_q     <= 1'b0;
+        end else begin
+            core_done_q <= core_done;
+            if (start_pulse) begin
+                task_rd_bytes_q <= 32'd0;
+                task_wr_bytes_q <= 32'd0;
+            end else if (core_done && !core_done_q) begin
+                // core 完成一行 → 把该行的 rd/wr 字节累加进 task 计数
+                task_rd_bytes_q <= task_rd_bytes_q + core_rd_bytes;
+                task_wr_bytes_q <= task_wr_bytes_q + core_wr_bytes;
+            end
+        end
+    end
 
     // ctrl -> buf_ctrl
     logic        req_load_q, req_load_kv, req_store_o;
@@ -162,7 +190,9 @@ module fa_ip_top
         .reg_stride_bytes(stride_bytes_reg),
         .reg_neg_large(neg_large_reg),
         .reg_scale(scale_reg),
-        .reg_cycles(ctrl_cycles)
+        .reg_cycles(ctrl_cycles),
+        .reg_rd_bytes(task_rd_bytes_q),
+        .reg_wr_bytes(task_wr_bytes_q)
     );
 
     // ============================================================
@@ -235,7 +265,7 @@ module fa_ip_top
         .o_row_wr_en(o_row_wr_en), .o_row_addr(o_row_addr),
         .o_row_data(o_row_data),
         .scale_q(scale_q8), .neg_large(neg_large_q8),
-        .rd_bytes(), .wr_bytes()
+        .rd_bytes(core_rd_bytes), .wr_bytes(core_wr_bytes)
     );
 
     // ============================================================

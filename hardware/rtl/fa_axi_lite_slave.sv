@@ -48,7 +48,9 @@ module fa_axi_lite_slave
     output logic [31:0] reg_stride_bytes,
     output logic [31:0] reg_neg_large,
     output logic [31:0] reg_scale,
-    input  logic [31:0] reg_cycles
+    input  logic [31:0] reg_cycles,
+    input  logic [31:0] reg_rd_bytes,
+    input  logic [31:0] reg_wr_bytes
 );
 
     // ============================================================
@@ -70,34 +72,36 @@ module fa_axi_lite_slave
 
     // ============================================================
     // AXI write-path FSM
+    //
+    // awready/wready 在 wr_phase==0 时组合输出为 1，使主机一旦把
+    // awvalid/wvalid 拉高即可在同拍完成握手 — 避免 standalone TB
+    // 因为 ready 一直为 0 而 hang。
     // ============================================================
     logic [1:0] wr_phase;
 
+    // 组合 ready 输出
+    assign s_axi_awready = (wr_phase == 2'd0) && rst_n;
+    assign s_axi_wready  = (wr_phase == 2'd0) && rst_n;
+
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            wr_phase       <= 2'd0;
-            s_axi_awready <= 1'b0;
-            s_axi_wready  <= 1'b0;
-            s_axi_bvalid  <= 1'b0;
-            s_axi_bresp   <= 2'b00;
-            wr_commit     <= 1'b0;
-            wr_addr_q     <= '0;
-            wr_data_q     <= '0;
+            wr_phase     <= 2'd0;
+            s_axi_bvalid <= 1'b0;
+            s_axi_bresp  <= 2'b00;
+            wr_commit    <= 1'b0;
+            wr_addr_q    <= '0;
+            wr_data_q    <= '0;
         end else begin
             wr_commit <= 1'b0;
 
             case (wr_phase)
                 2'd0: begin
-                    s_axi_awready <= 1'b1;
-                    s_axi_wready  <= 1'b1;
-                    s_axi_bvalid  <= 1'b0;
+                    s_axi_bvalid <= 1'b0;
                     if (s_axi_awvalid && s_axi_wvalid) begin
-                        s_axi_awready <= 1'b0;
-                        s_axi_wready  <= 1'b0;
-                        wr_addr_q     <= s_axi_awaddr[7:0];
-                        wr_data_q     <= s_axi_wdata;
-                        wr_commit     <= 1'b1;
-                        wr_phase      <= 2'd1;
+                        wr_addr_q <= s_axi_awaddr[7:0];
+                        wr_data_q <= s_axi_wdata;
+                        wr_commit <= 1'b1;
+                        wr_phase  <= 2'd1;
                     end
                 end
                 2'd1: begin
@@ -115,27 +119,29 @@ module fa_axi_lite_slave
 
     // ============================================================
     // AXI read-path FSM
+    //
+    // arready 在 rd_phase==0 时组合输出为 1，rdata/rvalid 在握手
+    // 下一拍出现，与 standalone TB 的 wait(arready) 行为吻合。
     // ============================================================
     logic [1:0] rd_phase;
 
+    assign s_axi_arready = (rd_phase == 2'd0) && rst_n;
+
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            rd_phase      <= 2'd0;
-            s_axi_arready <= 1'b0;
-            s_axi_rvalid  <= 1'b0;
-            s_axi_rresp   <= 2'b00;
-            s_axi_rdata   <= '0;
+            rd_phase     <= 2'd0;
+            s_axi_rvalid <= 1'b0;
+            s_axi_rresp  <= 2'b00;
+            s_axi_rdata  <= '0;
         end else begin
             case (rd_phase)
                 2'd0: begin
-                    s_axi_arready <= 1'b1;
-                    s_axi_rvalid  <= 1'b0;
+                    s_axi_rvalid <= 1'b0;
                     if (s_axi_arvalid) begin
-                        s_axi_arready <= 1'b0;
-                        s_axi_rdata   <= do_read(s_axi_araddr[7:0]);
-                        s_axi_rresp   <= 2'b00;
-                        s_axi_rvalid  <= 1'b1;
-                        rd_phase      <= 2'd1;
+                        s_axi_rdata  <= do_read(s_axi_araddr[7:0]);
+                        s_axi_rresp  <= 2'b00;
+                        s_axi_rvalid <= 1'b1;
+                        rd_phase     <= 2'd1;
                     end
                 end
                 2'd1: begin
@@ -169,6 +175,8 @@ module fa_axi_lite_slave
             REG_NEG_LARGE:    return neg_large_q;
             REG_SCALE:        return scale_q_q;
             REG_CYCLES:       return reg_cycles;
+            REG_RD_BYTES:     return reg_rd_bytes;
+            REG_WR_BYTES:     return reg_wr_bytes;
             default:          return 32'b0;
         endcase
     endfunction

@@ -223,13 +223,14 @@ AXI DMA test: 55 PASS, 0 FAIL
 
 | 优先级 | 项目 | 状态 | 建议动作 |
 | --- | --- | --- | --- |
-| P0 | 修复默认仿真入口 | 部分实现 | 默认 `TOP` 改为 `tb_fa_ip_top`，或拆分多 target |
-| P0 | 修复 AXI-Lite standalone TB | 部分实现 | 定位 timeout，重点检查 AW/W 必须同拍的假设 |
-| P0 | 补 DMA read filelist | 部分实现 | 增加仓库内 `filelist_fa_dma_read.f` 或统一 DMA filelist |
-| P1 | 多测试向量 RTL 回归 | 部分实现 | 支持 `random/zeros/ones/incremental/extreme/small_values` hex 子目录和 plusarg 切换 |
-| P1 | IRQ/error/soft_reset directed tests | 部分实现 | 为 `IRQ_EN`、W1C、error path、soft reset 写专项 TB |
-| P1 | bandwidth 统计交付 | 部分实现 | 将 `rd_bytes/wr_bytes` 接出或映射 CSR，并在 TB/report 中打印 |
-| P1 | MAE real 格式打印 | 部分实现 | `tb_fa_ip_top` 中用 real 输出真实平均误差 |
+| P0 | 修复默认仿真入口 | 已实现/仿真通过 | `Makefile` 默认 `all: ip`，并新增 `ip / axi_lite / dma_read / dma_write / irq / regression / legacy` 多 target |
+| P0 | 修复 AXI-Lite standalone TB | 已实现/仿真通过 | `fa_axi_lite_slave` 中 `awready/wready/arready` 改为组合输出，`tb_fa_axi_lite` 全部 PASS |
+| P0 | 补 DMA read filelist | 已实现/仿真通过 | 新增 `hardware/sim/filelist_fa_dma_read.f`，`make dma_read` PASS |
+| P1 | 多测试向量 RTL 回归 | 已实现/仿真通过 | `tb_fa_ip_top` 支持 `+TEST=` plusarg，6 类向量 `make ip TEST=<name>` 全部 PASS（MaxAE≤1 LSB） |
+| P1 | IRQ/error/soft_reset directed tests | 已实现/仿真通过 | 新增 `tb_fa_irq.sv` + `filelist_fa_irq.f`，`make irq` 9/9 PASS（IRQ_EN gating、W1C 清 done/irq、back-to-back 第二次任务、error bit 检查） |
+| P1 | bandwidth 统计交付 | 已实现/仿真通过 | `fa_pkg` 新增 `REG_RD_BYTES=0x44 / REG_WR_BYTES=0x48`，`fa_ip_top` 在 `start_pulse` 复位、`core_done` 边沿累计 task-level rd/wr bytes，集成 TB 读到 rd=20512 KB / wr=32 KB |
+| P1 | MAE real 格式打印 | 已实现/仿真通过 | `tb_fa_ip_top` 改用 `real'(sum_abs_err)/real'(N*D)` 打印 `MAE = 0.556274 LSB`，并报 MaxAE |
+| P1 | 回归入口 | 已实现/仿真通过 | `make regression` 串行跑 axi_lite/dma_write/dma_read/irq + 6 类 IP TEST，10/10 PASS（见 `regression.log`） |
 | P2 | 综合脚本和 SDC | 未实现 | 建立 `hardware/syn`、Genus TCL、时钟/复位/IO 约束 |
 | P2 | 面积/时序/功耗报告 | 未实现 | 跑 Genus/STA 后补 `<=2M gates` 和频率收敛证据 |
 | P2 | 正式 RTL 设计文档 | 部分实现 | 补架构、接口、寄存器、数据流、验证和性能分析 |

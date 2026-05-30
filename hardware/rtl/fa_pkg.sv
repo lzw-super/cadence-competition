@@ -51,6 +51,8 @@ package fa_pkg;
     localparam logic [7:0] REG_NEG_LARGE    = 8'h38;
     localparam logic [7:0] REG_SCALE        = 8'h3C;
     localparam logic [7:0] REG_CYCLES       = 8'h40;
+    localparam logic [7:0] REG_RD_BYTES     = 8'h44;
+    localparam logic [7:0] REG_WR_BYTES     = 8'h48;
 
     // ---------- AXI burst parameters ----------
     localparam int AXI_DATA_W       = 32;
