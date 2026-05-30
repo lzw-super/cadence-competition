@@ -18,10 +18,7 @@ package fa_pkg;
     // ---------- Internal accumulator ----------
     localparam int ACC_FRAC   = 16;   // exp/softmax accumulator fractional bits
     localparam int ACC_SCALE  = 1 << ACC_FRAC; // 65536
-    // QK dot-product with d=64 Q8.8 * Q8.8: each product is 32-bit,
-    // summing 64 products needs 38 bits. Use 40-bit signed for safety.
     localparam int DOT_W      = 40;
-    // Scale multiply: dot(40-bit) * scale_q(16-bit) => 56-bit, shift >> 2*FRAC_W = 16
     localparam int SCALED_W   = 40;
 
     // ---------- Reciprocal ----------
@@ -30,27 +27,37 @@ package fa_pkg;
 
     // ---------- Exp LUT ----------
     localparam int EXP_LUT_SIZE = 512;
-    localparam int signed EXP_LUT_INPUT_MIN = -32768; // Q8.8
-    localparam int signed EXP_LUT_INPUT_MAX = 256;    // Q8.8
+    localparam int signed EXP_LUT_INPUT_MIN = -32768;
+    localparam int signed EXP_LUT_INPUT_MAX = 256;
     localparam int EXP_LUT_STEP = (EXP_LUT_INPUT_MAX - EXP_LUT_INPUT_MIN) / EXP_LUT_SIZE;
 
     // ---------- Tiling ----------
-    localparam int BR = 1;            // query block rows (baseline)
-    localparam int BC = 64;           // key/value block columns (baseline)
+    localparam int BR = 1;
+    localparam int BC = 64;
 
-    // ---------- FSM states ----------
-    typedef enum logic [3:0] {
-        ST_IDLE       = 4'd0,
-        ST_LOAD_Q     = 4'd1,
-        ST_LOAD_KV    = 4'd2,
-        ST_QK_DOT     = 4'd3,
-        ST_MASK_SCALE = 4'd4,
-        ST_SOFTMAX    = 4'd5,
-        ST_PV_ACCUM   = 4'd6,
-        ST_NEXT_TILE  = 4'd7,
-        ST_NORMALIZE  = 4'd8,
-        ST_WRITEBACK  = 4'd9,
-        ST_DONE       = 4'd10
-    } fa_state_t;
+    // ---------- AXI4-Lite register offsets ----------
+    localparam logic [7:0] REG_CTRL         = 8'h00;
+    localparam logic [7:0] REG_STATUS       = 8'h04;
+    localparam logic [7:0] REG_CFG          = 8'h08;
+    localparam logic [7:0] REG_Q_BASE_L     = 8'h14;
+    localparam logic [7:0] REG_Q_BASE_H     = 8'h18;
+    localparam logic [7:0] REG_K_BASE_L     = 8'h1C;
+    localparam logic [7:0] REG_K_BASE_H     = 8'h20;
+    localparam logic [7:0] REG_V_BASE_L     = 8'h24;
+    localparam logic [7:0] REG_V_BASE_H     = 8'h28;
+    localparam logic [7:0] REG_O_BASE_L     = 8'h2C;
+    localparam logic [7:0] REG_O_BASE_H     = 8'h30;
+    localparam logic [7:0] REG_STRIDE_BYTES = 8'h34;
+    localparam logic [7:0] REG_NEG_LARGE    = 8'h38;
+    localparam logic [7:0] REG_SCALE        = 8'h3C;
+    localparam logic [7:0] REG_CYCLES       = 8'h40;
+
+    // ---------- AXI burst parameters ----------
+    localparam int AXI_DATA_W       = 32;
+    localparam int AXI_BYTES_PER_BEAT = AXI_DATA_W / 8; // 4
+    localparam int AXI_MAX_BURST_LEN  = 16;
+
+    // ---------- Buffer sizes ----------
+    localparam int KV_BUF_DEPTH = BC * D; // 4096 elements per bank
 
 endpackage

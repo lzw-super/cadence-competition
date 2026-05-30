@@ -2,6 +2,8 @@
 csrc/
 simv
 simv.daidir/
+simv_ip
+simv_ip.daidir/
 *.fsdb
 *.log
 verdiLog/

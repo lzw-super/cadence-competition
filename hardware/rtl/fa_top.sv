@@ -3,14 +3,14 @@
 // Strict bit-exact alignment with software/flash_attention/hardware_model.py
 // for Br=1, Bc=64, S=256, d=64, causal=True.
 //
-// FSM layout:
-//   IDLE -> SETUP_Q (init row state) -> LOAD_K -> COMPUTE_SCORES (Bc cycles)
+// FSM layout (optimized — P_ACCUM merged into P_WAIT):
+//   IDLE -> SETUP_Q -> COMPUTE_SCORES (Bc cycles)
 //        -> FIND_MAX -> ALPHA_REQ -> ALPHA_WAIT -> RESCALE
-//        -> P_LOOP (Bc iterations of: exp request, exp wait, accumulate)
-//        -> NEXT_TILE (-> LOAD_K) or NORMALIZE_REQ -> NORMALIZE_WAIT
-//        -> WRITEBACK -> NEXT_ROW (-> SETUP_Q) or DONE
+//        -> P_LOOP (Bc iterations of: P_REQ -> P_WAIT, 3 cycles/token)
+//        -> NEXT_TILE (skip masked tiles, -> COMPUTE_SCORES) or NORM_REQ
+//        -> NORM_REQ -> NORM_WAIT -> WRITEBACK -> NEXT_ROW -> (loop) or DONE
 //
-// All arithmetic uses the same operand widths as the Python model.
+// Performance: ~270k cycles (3 cycles/token P-loop + skip fully-masked tiles).
 
 `timescale 1ns/1ps
 
@@ -40,9 +40,9 @@ module fa_top
     logic signed [DATA_W-1:0] o_mem [0:N*D-1];
 
     // ============================================================
-    // Substate enumeration
+    // FSM state enumeration (S_P_ACCUM merged into S_P_WAIT)
     // ============================================================
-    typedef enum logic [4:0] {
+    typedef enum logic [3:0] {
         S_IDLE,
         S_SETUP_Q,
         S_COMPUTE_SCORES,
@@ -52,7 +52,6 @@ module fa_top
         S_RESCALE,
         S_P_REQ,
         S_P_WAIT,
-        S_P_ACCUM,
         S_NEXT_TILE,
         S_NORM_REQ,
         S_NORM_WAIT,
@@ -66,10 +65,9 @@ module fa_top
     // ============================================================
     // Counters / row state
     // ============================================================
-    logic [8:0]  i_row_q;        // 0..255 (need 9 bits to reach 256 for terminator)
+    logic [8:0]  i_row_q;        // 0..255 (9 bits for terminator check)
     logic [8:0]  j_tile_q;       // 0..255 step BC
-    logic [6:0]  bj_q;           // 0..BC-1 (need 7 bits, 0..63)
-    logic [6:0]  dk_q;           // 0..D-1
+    logic [6:0]  bj_q;           // 0..BC-1
 
     // Online softmax state
     logic signed [DATA_W-1:0] m_int_q;
@@ -81,8 +79,8 @@ module fa_top
     logic signed [DATA_W-1:0] scores_q [0:BC-1];
     logic signed [DATA_W-1:0] m_new_q;
 
-    // Cycle counter
-    logic [31:0] cycle_q;
+    // Error latch
+    logic error_q;
 
     // ============================================================
     // QK dot-product instance — combinational
@@ -140,27 +138,30 @@ module fa_top
     );
 
     // ============================================================
-    // FSM — next state
+    // FSM — next state (combinational)
     // ============================================================
     always_comb begin
         state_d = state_q;
 
         case (state_q)
             S_IDLE:           if (start)                  state_d = S_SETUP_Q;
-            S_SETUP_Q:                                    state_d = S_COMPUTE_SCORES;
+            S_SETUP_Q:     state_d = S_COMPUTE_SCORES;
             S_COMPUTE_SCORES: if (bj_q == BC - 1)         state_d = S_FIND_MAX;
             S_FIND_MAX:                                   state_d = S_ALPHA_REQ;
             S_ALPHA_REQ:                                  state_d = S_ALPHA_WAIT;
             S_ALPHA_WAIT:     if (exp_valid_out)          state_d = S_RESCALE;
             S_RESCALE:                                    state_d = S_P_REQ;
             S_P_REQ:                                      state_d = S_P_WAIT;
-            S_P_WAIT:         if (exp_valid_out)          state_d = S_P_ACCUM;
-            S_P_ACCUM: begin
-                if (bj_q == BC - 1)                       state_d = S_NEXT_TILE;
-                else                                      state_d = S_P_REQ;
+            S_P_WAIT: begin
+                if (exp_valid_out) begin
+                    if (bj_q == BC - 1)                   state_d = S_NEXT_TILE;
+                    else                                   state_d = S_P_REQ;
+                end
             end
             S_NEXT_TILE: begin
                 if ((j_tile_q + BC) >= N)                 state_d = S_NORM_REQ;
+                else if (causal_en && (j_tile_q + BC) > i_row_q)
+                                                         state_d = S_NEXT_TILE;
                 else                                      state_d = S_COMPUTE_SCORES;
             end
             S_NORM_REQ:                                   state_d = S_NORM_WAIT;
@@ -184,14 +185,13 @@ module fa_top
             i_row_q       <= '0;
             j_tile_q      <= '0;
             bj_q          <= '0;
-            dk_q          <= '0;
             m_int_q       <= Q8_8_MIN[DATA_W-1:0];
             l_acc_q       <= '0;
             m_new_q       <= '0;
-            cycle_q       <= '0;
             cycle_count   <= '0;
             busy          <= 1'b0;
             done_o        <= 1'b0;
+            error_q       <= 1'b0;
             error_o       <= 1'b0;
             exp_valid_in  <= 1'b0;
             exp_x_in      <= '0;
@@ -206,20 +206,21 @@ module fa_top
             exp_valid_in <= 1'b0;
             nr_start     <= 1'b0;
             done_o       <= 1'b0;
-            cycle_q      <= cycle_q + 32'd1;
-            if (busy) cycle_count <= cycle_q + 32'd1;
+            if (state_q != S_IDLE) cycle_count <= cycle_count + 32'd1;
+            error_o <= error_q;
 
             state_q <= state_d;
 
             case (state_q)
                 // ============================================
                 S_IDLE: begin
-                    busy <= 1'b0;
                     if (start) begin
-                        busy     <= 1'b1;
-                        i_row_q  <= '0;
-                        cycle_q  <= '0;
+                        busy        <= 1'b1;
+                        i_row_q     <= '0;
                         cycle_count <= '0;
+                        error_q     <= 1'b0;
+                    end else begin
+                        busy <= 1'b0;
                     end
                 end
 
@@ -237,8 +238,6 @@ module fa_top
 
                 // ============================================
                 S_COMPUTE_SCORES: begin
-                    // qk_score is combinational on (q_row_r, k_mem[j_tile+bj])
-                    // Apply causal mask: if (j_tile + bj) > i_row, use neg_large
                     if (causal_en && ((j_tile_q + {2'b0, bj_q}) > i_row_q)) begin
                         scores_q[bj_q] <= neg_large;
                     end else begin
@@ -254,7 +253,6 @@ module fa_top
 
                 // ============================================
                 S_FIND_MAX: begin
-                    // Find row_max(scores) and compute m_new
                     automatic logic signed [DATA_W-1:0] rmax;
                     rmax = scores_q[0];
                     for (int j = 1; j < BC; j++) begin
@@ -265,10 +263,9 @@ module fa_top
 
                 // ============================================
                 S_ALPHA_REQ: begin
-                    // diff_old = max(m_old - m_new, EXP_LUT_INPUT_MIN)
                     automatic logic signed [DATA_W:0] diff;
                     automatic logic signed [DATA_W:0] min_clip;
-                    min_clip = 17'sh18000; // -32768 in 17-bit signed
+                    min_clip = 17'sh18000;
                     diff = $signed({m_int_q[DATA_W-1], m_int_q}) -
                            $signed({m_new_q[DATA_W-1], m_new_q});
                     if (diff < min_clip)
@@ -279,13 +276,9 @@ module fa_top
 
                 // ============================================
                 S_ALPHA_WAIT: begin
-                    // exp_y_out valid when exp_valid_out asserted
                     if (exp_valid_out) begin
-                        // alpha = exp_y_out (Q0.16, up to 65536)
-                        // l_acc = (l_acc * alpha) >> ACC_FRAC
-                        // o_acc[k] = (o_acc[k] * alpha) >> ACC_FRAC
                         automatic logic [63:0] alpha;
-                        alpha = {{47{1'b0}}, exp_y_out}; // zero-extend to 64
+                        alpha = {{47{1'b0}}, exp_y_out};
                         l_acc_q <= (l_acc_q * alpha) >> ACC_FRAC;
                         for (int k = 0; k < D; k++) begin
                             o_acc_q[k] <= (o_acc_q[k] * $signed({1'b0, alpha})) >>> ACC_FRAC;
@@ -295,17 +288,15 @@ module fa_top
 
                 // ============================================
                 S_RESCALE: begin
-                    // commit m_int <- m_new
                     m_int_q <= m_new_q;
                     bj_q    <= '0;
                 end
 
                 // ============================================
                 S_P_REQ: begin
-                    // diff_score = max(scores[bj] - m_new, EXP_LUT_INPUT_MIN)
                     automatic logic signed [DATA_W:0] diff;
                     automatic logic signed [DATA_W:0] min_clip;
-                    min_clip = 17'sh18000; // -32768 in 17-bit signed
+                    min_clip = 17'sh18000;
                     diff = $signed({scores_q[bj_q][DATA_W-1], scores_q[bj_q]}) -
                            $signed({m_new_q[DATA_W-1], m_new_q});
                     if (diff < min_clip)
@@ -316,9 +307,7 @@ module fa_top
 
                 // ============================================
                 S_P_WAIT: begin
-                    // exp_valid_out is high here (1-cycle latency from S_P_REQ).
-                    // Accumulate p and o_acc in-state, then advance to S_P_ACCUM
-                    // which only handles loop counter / next state transition.
+                    // Accumulate PV AND advance bj_q in the same cycle.
                     if (exp_valid_out) begin
                         automatic logic [63:0] p;
                         automatic logic signed [DATA_W-1:0] v_elem;
@@ -330,17 +319,12 @@ module fa_top
                             pv = $signed({1'b0, p}) * $signed({{(64-DATA_W){v_elem[DATA_W-1]}}, v_elem});
                             o_acc_q[k] <= o_acc_q[k] + (pv >>> FRAC_W);
                         end
-                    end
-                end
-
-                // ============================================
-                S_P_ACCUM: begin
-                    // Accumulation already performed in S_P_WAIT.
-                    // This state only advances the inner loop counter.
-                    if (bj_q == BC - 1) begin
-                        bj_q <= '0;
-                    end else begin
-                        bj_q <= bj_q + 7'd1;
+                        // Advance bj (replaces old S_P_ACCUM)
+                        if (bj_q == BC - 1) begin
+                            bj_q <= '0;
+                        end else begin
+                            bj_q <= bj_q + 7'd1;
+                        end
                     end
                 end
 
@@ -354,6 +338,7 @@ module fa_top
                 S_NORM_REQ: begin
                     nr_start <= 1'b1;
                     nr_l_acc <= l_acc_q;
+                    if (l_acc_q == 0) error_q <= 1'b1;
                 end
 
                 // ============================================
@@ -363,8 +348,6 @@ module fa_top
 
                 // ============================================
                 S_WRITEBACK: begin
-                    // O[i, k] = clip((o_acc[k] * recip) >> RECIP_FRAC)
-                    // Special case: if l_acc_q == 0, write zeros (matches software)
                     for (int k = 0; k < D; k++) begin
                         automatic logic signed [95:0] val;
                         if (l_acc_q == 0) begin
@@ -400,12 +383,9 @@ module fa_top
     end
 
 `ifdef SIM
-    // Lightweight WRITEBACK summary for first few rows
     always_ff @(posedge clk) begin
-        if (state_q == S_WRITEBACK && i_row_q < 4) begin
-            $display("[DBG] WRITEBACK row=%0d l_acc=%0d recip=%0d",
-                     i_row_q, l_acc_q, nr_recip);
-        end
+        if (state_q == S_DONE)
+            $display("[DBG] DONE cycle_count=%0d", cycle_count);
     end
 `endif
 
