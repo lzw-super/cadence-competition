@@ -16,6 +16,17 @@ module tb_fa_dma;
         forever #(CLK_PERIOD/2) clk = ~clk;
     end
 
+`ifdef FSDB
+    string fsdb_file;
+    initial begin
+        if (!$value$plusargs("FSDB=%s", fsdb_file))
+            fsdb_file = "flash_attention_wave.fsdb";
+        #1;
+        $fsdbDumpfile(fsdb_file);
+        $fsdbDumpvars(0, tb_fa_dma);
+    end
+`endif
+
     // ---- AXI4 bus wires ----
     logic [63:0] m_axi_araddr;
     logic [7:0]  m_axi_arlen;

@@ -11,8 +11,11 @@
 #   make view                  -> 打开 Verdi 查看最近一次的 FSDB 波形
 #   make clean                 -> 清理仿真产物
 
+.DEFAULT_GOAL := all
+
 VCS     ?= vcs
 VERDI   ?= verdi
+CC      ?= gcc
 
 SRC_FILES ?= filelist_fa_ip_top.f
 TOP       ?= tb_fa_ip_top
@@ -20,6 +23,7 @@ TEST      ?= random
 VEC_DIR   ?= ../../software/test_vectors/hex
 FSDB      ?= flash_attention_wave.fsdb
 REGRESSION_LOG ?= regression.log
+VCS_LINK_OBJS ?= pthread_yield_shim.o
 
 VCS_COMPILE_OPTS = \
 	-full64 \
@@ -39,8 +43,14 @@ VCS_RUN_OPTS = \
 	+FSDB=$(FSDB) \
 	-l sim.log
 
-.PHONY: all compile simulate view clean \
+.PHONY: all compile simulate view clean build_shim \
         ip axi_lite dma_read dma_write irq regression legacy
+
+# Ubuntu 22.04 / glibc 2.35 compatibility for Synopsys VCS O-2018.09.
+# The VCS save/restore object references pthread_yield without a default
+# exported symbol on this system, so link a tiny local wrapper.
+build_shim:
+	$(CC) -c pthread_yield_shim.c -o pthread_yield_shim.o
 
 # ------------------------------------------------------------
 # 默认 target: 集成测试 (random 向量)
@@ -52,7 +62,8 @@ all: ip
 # ------------------------------------------------------------
 ip:
 	$(MAKE) clean
-	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_fa_ip_top.f -top tb_fa_ip_top
+	$(MAKE) build_shim
+	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_fa_ip_top.f -top tb_fa_ip_top $(VCS_LINK_OBJS)
 	./simv $(VCS_RUN_OPTS)
 
 # ------------------------------------------------------------
@@ -60,7 +71,8 @@ ip:
 # ------------------------------------------------------------
 axi_lite:
 	$(MAKE) clean
-	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_axi_test.f -top tb_fa_axi_lite
+	$(MAKE) build_shim
+	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_axi_test.f -top tb_fa_axi_lite $(VCS_LINK_OBJS)
 	./simv $(VCS_RUN_OPTS)
 
 # ------------------------------------------------------------
@@ -68,7 +80,8 @@ axi_lite:
 # ------------------------------------------------------------
 dma_write:
 	$(MAKE) clean
-	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_fa_dma.f -top tb_fa_dma_write
+	$(MAKE) build_shim
+	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_fa_dma.f -top tb_fa_dma_write $(VCS_LINK_OBJS)
 	./simv $(VCS_RUN_OPTS)
 
 # ------------------------------------------------------------
@@ -76,7 +89,8 @@ dma_write:
 # ------------------------------------------------------------
 dma_read:
 	$(MAKE) clean
-	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_fa_dma_read.f -top tb_fa_dma
+	$(MAKE) build_shim
+	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_fa_dma_read.f -top tb_fa_dma $(VCS_LINK_OBJS)
 	./simv $(VCS_RUN_OPTS)
 
 # ------------------------------------------------------------
@@ -84,7 +98,8 @@ dma_read:
 # ------------------------------------------------------------
 irq:
 	$(MAKE) clean
-	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_fa_irq.f -top tb_fa_irq
+	$(MAKE) build_shim
+	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_fa_irq.f -top tb_fa_irq $(VCS_LINK_OBJS)
 	./simv $(VCS_RUN_OPTS)
 
 # ------------------------------------------------------------
@@ -92,7 +107,8 @@ irq:
 # ------------------------------------------------------------
 legacy:
 	$(MAKE) clean
-	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_flashattention.f -top tb_flash_attention
+	$(MAKE) build_shim
+	$(VCS) $(VCS_COMPILE_OPTS) -f filelist_flashattention.f -top tb_flash_attention $(VCS_LINK_OBJS)
 	./simv $(VCS_RUN_OPTS)
 
 # ------------------------------------------------------------
@@ -122,7 +138,8 @@ regression:
 # 兼容旧入口
 # ------------------------------------------------------------
 compile:
-	$(VCS) $(VCS_COMPILE_OPTS) -f $(SRC_FILES) -top $(TOP)
+	$(MAKE) build_shim
+	$(VCS) $(VCS_COMPILE_OPTS) -f $(SRC_FILES) -top $(TOP) $(VCS_LINK_OBJS)
 
 simulate: compile
 	./simv $(VCS_RUN_OPTS)
@@ -131,4 +148,4 @@ view:
 	$(VERDI) -ssf $(FSDB) &
 
 clean:
-	rm -rf simv* csrc/ vc_hdrs.h ucli.key urgReport/ compile.log sim.log *.fsdb *.daidir *.vpd DVEfiles/ novas.* verdiLog/
+	rm -rf simv* csrc/ vc_hdrs.h ucli.key urgReport/ compile.log sim.log pthread_yield_shim.o *.fsdb *.daidir *.vpd DVEfiles/ novas.* verdiLog/

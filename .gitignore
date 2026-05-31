@@ -36,6 +36,7 @@ Thumbs.db
 *.fsdb
 *.wlf
 *.log
+*.o
 work/
 xcelium.d/
 INCA_libs/

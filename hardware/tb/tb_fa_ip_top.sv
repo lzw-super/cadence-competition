@@ -14,6 +14,17 @@ module tb_fa_ip_top;
     logic clk, rst_n;
     initial begin clk = 1'b0; forever #(CLK_PERIOD/2) clk = ~clk; end
 
+`ifdef FSDB
+    string fsdb_file;
+    initial begin
+        if (!$value$plusargs("FSDB=%s", fsdb_file))
+            fsdb_file = "flash_attention_wave.fsdb";
+        #1;
+        $fsdbDumpfile(fsdb_file);
+        $fsdbDumpvars(0, tb_fa_ip_top);
+    end
+`endif
+
     // ---- AXI4-Lite bus ----
     logic [31:0] s_axi_awaddr;  logic s_axi_awvalid, s_axi_awready;
     logic [31:0] s_axi_wdata;   logic [3:0] s_axi_wstrb; logic s_axi_wvalid, s_axi_wready;

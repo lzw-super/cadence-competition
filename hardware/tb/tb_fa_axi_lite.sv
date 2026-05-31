@@ -16,6 +16,17 @@ module tb_fa_axi_lite;
         forever #(CLK_PERIOD/2) clk = ~clk;
     end
 
+`ifdef FSDB
+    string fsdb_file;
+    initial begin
+        if (!$value$plusargs("FSDB=%s", fsdb_file))
+            fsdb_file = "flash_attention_wave.fsdb";
+        #1;
+        $fsdbDumpfile(fsdb_file);
+        $fsdbDumpvars(0, tb_fa_axi_lite);
+    end
+`endif
+
     // AXI4-Lite signals
     logic [31:0] s_axi_awaddr;
     logic        s_axi_awvalid, s_axi_awready;
