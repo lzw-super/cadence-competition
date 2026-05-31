@@ -3,6 +3,9 @@
 基于赛题要求 (`N=256, d=64, Q8.8, causal=True`) 的 FlashAttention 前向推理
 Python 参考、定点行为模型与 RTL 验证向量生成。
 
+本目录是硬件 RTL 的 golden/reference 侧。项目总览见 `../README.md`，硬件实现和 VCS 回归见
+`../hardware/README.md`。
+
 ## 环境配置
 
 ```bash
@@ -51,6 +54,12 @@ make lut-check            # Python exp LUT 与 RTL hex 一致性
 
 # software/ 目录
 make verify | test | vectors | lut-check | all | clean
+```
+
+如果当前 shell 没有激活 conda 环境，也可以从项目根目录用：
+
+```bash
+conda run -n flash-attn make -C software all
 ```
 
 或直接调用脚本：
@@ -128,9 +137,9 @@ O_ref = flash_attention_float(Q_q, K_q, V_q, causal=True, scale=1/sqrt(d))
 
 ## 赛题指标
 
-| 指标 | 要求 | 软件实测 |
+| 指标 | 要求 | 当前结果 / 备注 |
 |------|------|----------|
 | MAE  | <= 0.03 | worst 0.00377 (hardware model) |
 | MaxAE | <= 0.10 | worst 0.00564 (hardware model) |
-| 延迟 | < 300,000 cycles | 软件估算 ~1.05M (仅作瓶颈定位); RTL 集成实测 228,742 cycles, 以硬件清单为准 |
+| 延迟 | < 300,000 cycles | 软件估算 ~1.05M (仅作瓶颈定位); RTL 六类端到端回归实测 228,742 cycles, 以 `../hardware/README.md` 为准 |
 | 面积 | <= 2M gates | 依赖综合, 软件侧不闭环 |
