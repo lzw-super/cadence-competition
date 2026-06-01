@@ -120,6 +120,13 @@ IP 需要提供标准寄存器配置接口、数据搬运接口和状态/中断�
 
 官方页面说明 Cadence 为本次比赛提供专属云服务器，服务器预装赛事所需的 Cadence EDA 工具及对应工艺库。页面还提供云服务器申请表下载链接。
 
+本仓库的综合验证口径：
+
+- 官方交付口径保持不变：最终 baseline 仍需要 Cadence Genus 物理综合报告，覆盖 Fmax、面积、功耗等指标。
+- 当前本机暂无 Genus 环境，先使用 `/home/synopsys/syn` 下已安装的 Synopsys Design Compiler `O-2018.06-SP1` 与 Nangate45 / FreePDK45 (`/home/synopsys/syn/nangate45/db/nangate.db`) 做 RTL 可综合性预检。
+- DC/Nangate45 预综合报告只用于工程自查和定位 RTL 风险，不替代 Genus 官方报告，也不能直接作为 `<= 2M gates` 的比赛面积结论。
+- 本地预综合计划、命令口径和实现清单见 `ref/local_dc_synthesis_plan.md`。
+
 ## 3. 推荐功能实现路径
 
 ### 3.1 先建立可验证的算法模型
@@ -185,7 +192,7 @@ for each query row block Qi:
 6. 接入片上 SRAM buffer 和 AXI/DMA。
 7. 增加寄存器接口、状态机和异常处理。
 8. 跑随机向量、边界向量和误差统计。
-9. 综合后根据面积/时序/延迟瓶颈迭代优化。
+9. 先用本地 DC + Nangate45 / FreePDK45 做可综合性预检，再在具备 Cadence 环境后用 Genus 物理综合报告闭环面积、时序和功耗。
 
 ## 4. 可优化方向
 

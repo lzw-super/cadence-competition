@@ -7,7 +7,7 @@
 - `software/`：Python golden model、定点行为模型、测试向量生成和软件回归。
 - `hardware/`：SystemVerilog RTL、AXI4-Lite/AXI4 Master IP 顶层、自检 testbench 和 VCS 仿真入口。
 
-当前 baseline 主路径已经完成软件验证和硬件端到端仿真；综合、SDC、面积、时序和功耗报告尚未闭环。
+当前 baseline 主路径已经完成软件验证和硬件端到端仿真；综合、SDC、面积、时序和功耗报告尚未闭环。由于本机暂无 Cadence Genus 环境，后续先用本地 Synopsys DC + Nangate45 / FreePDK45 做可综合性预检；该结果只作为工程参考，不替代比赛要求的 Genus 物理综合报告。
 
 ## 当前状态
 
@@ -17,7 +17,7 @@
 | 硬件 baseline | 已完成主路径 | `fa_ip_top` 集成 AXI4-Lite CSR、AXI4 Master DMA、buffer controller、控制 FSM 和单行 FlashAttention core。 |
 | 硬件仿真 | 已通过 | `make regression` 覆盖 AXI-Lite、DMA read/write、IRQ/W1C/back-to-back 和 6 类端到端向量，10/10 PASS。 |
 | 性能/精度 | 仿真满足 baseline | 六类 RTL case 均为 `228,742 cycles`，`MaxAE <= 1 LSB`，低于赛题 `<300,000 cycles` 与 `MaxAE <= 0.10`。 |
-| P2 交付 | 未完成 | 尚无 `hardware/syn`、SDC、Genus 面积/时序/功耗报告，不能声明面积或频率闭环。 |
+| P2 交付 | 未完成 | 尚无 `hardware/syn`、SDC、DC/Nangate45 预综合报告或 Genus 官方面积/时序/功耗报告，不能声明面积或频率闭环。 |
 
 ## 目录结构
 
@@ -41,6 +41,7 @@
     ├── flashattention_topic2_summary.md
     ├── hardware-validation.md
     ├── hardware_implementation_checklist.md
+    ├── local_dc_synthesis_plan.md
     └── software_implementation_checklist.md
 ```
 
@@ -115,6 +116,7 @@ random zeros ones incremental extreme small_values
 - [hardware/README.md](hardware/README.md)：RTL 架构、寄存器表、仿真入口、验证结果和已知限制。
 - [hardware/explain/README.md](hardware/explain/README.md)：面向硬件初学者的 AXI、CSR、DMA、IRQ 等术语解释。
 - [ref/hardware-validation.md](ref/hardware-validation.md)：最近一次硬件验证记录。
+- [ref/local_dc_synthesis_plan.md](ref/local_dc_synthesis_plan.md)：本地 DC + Nangate45 / FreePDK45 预综合计划、命令口径和实现清单。
 - [ref/software_implementation_checklist.md](ref/software_implementation_checklist.md)：软件 baseline 完成度清单。
 - [ref/hardware_implementation_checklist.md](ref/hardware_implementation_checklist.md)：硬件实现清单。
 
@@ -123,3 +125,4 @@ random zeros ones incremental extreme small_values
 - 根目录 `Makefile` 目前只转发软件目标；硬件仿真请进入 `hardware/sim`。
 - 当前交付主入口是 `fa_ip_top.sv`。`fa_top.sv` / `tb_flash_attention.sv` 是 legacy local-core 路径，不作为 baseline 主入口。
 - 硬件验证结果来自 RTL 仿真，不等价于综合后的面积、时序或功耗结论。
+- 本地 DC/Nangate45 可用于先检查 RTL 可综合性和生成参考报告；最终参赛交付仍需要 Cadence Genus 物理综合报告。

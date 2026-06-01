@@ -2,8 +2,8 @@
 
 创建时间：2026-05-30 07:31:59 PDT  
 验证范围：`hardware/rtl`、`hardware/tb`、`hardware/sim`  
-验证环境：本地 VCS/Verdi 仿真入口，跳过 P2 综合/面积/时序/功耗闭环  
-当前结论：baseline 主路径验证通过。AXI4-Lite CSR、AXI4 Master DMA read/write、IRQ/W1C/back-to-back 控制路径、`fa_ip_top` 六类端到端向量、统一 `make regression` 均已通过。P2 综合/面积/时序/功耗未验证；legacy `fa_top` 入口当前不可用且不作为 baseline 主入口。
+验证环境：本地 VCS/Verdi 仿真入口；P2 综合/面积/时序/功耗闭环尚未执行
+当前结论：baseline 主路径验证通过。AXI4-Lite CSR、AXI4 Master DMA read/write、IRQ/W1C/back-to-back 控制路径、`fa_ip_top` 六类端到端向量、统一 `make regression` 均已通过。P2 综合/面积/时序/功耗未验证；当前计划先用本地 DC + Nangate45 / FreePDK45 做可综合性预检，最终仍需 Cadence Genus 物理综合报告作为比赛提交口径。legacy `fa_top` 入口当前不可用且不作为 baseline 主入口。
 
 状态标记：
 
@@ -27,6 +27,7 @@
 | 2026-05-30 07:40 PDT | 修复回归日志保留 | `hardware/sim/Makefile` | PASS | `clean` 改为只删 `compile.log/sim.log`，`regression` 使用 `REGRESSION_LOG` |
 | 2026-05-30 07:43 PDT | 修正后统一回归 | `cd hardware/sim && make regression` | PASS | 10/10 PASS：`axi_lite`、`dma_write`、`dma_read`、`irq`、6 类 IP 向量 |
 | 2026-05-30 07:46 PDT | legacy local-core 入口 | `cd hardware/sim && make legacy` | FAIL | `filelist_flashattention.f` 未包含 `tb_flash_attention`，VCS 报 `Top module ... tb_flash_attention is not found`；非 baseline 阻塞 |
+| 2026-06-01 | 建立本地 DC 预综合口径 | `ref/local_dc_synthesis_plan.md` | PASS | 已记录 DC `O-2018.06-SP1`、Nangate45 `/home/synopsys/syn/nangate45/db/nangate.db`、预期 `hardware/syn` 结构和实现清单；尚未执行综合 |
 
 ## 2. 模块验证矩阵
 
@@ -127,10 +128,25 @@ make view
 P2 综合相关验证本轮跳过：
 
 ```text
-SKIP: hardware/syn、SDC、Genus 面积/时序/功耗报告。原因：当前未安装/未配置对应综合环境。
+SKIP: hardware/syn、SDC、DC/Nangate45 预综合报告、Genus 面积/时序/功耗报告。
+原因：当前只完成仿真闭环；本地 DC 预综合流尚未实现，Cadence Genus 环境尚未配置。
 ```
 
-## 5. 本轮完成清单
+## 5. 本地 DC/Nangate45 预综合计划
+
+当前本机可用 DC 与 Nangate45 / FreePDK45 资料位于 `/home/synopsys/syn`，但本仓库尚未建立 `hardware/syn`。预综合目标是先证明 RTL 可被 DC 读入、展开、链接并映射到 Nangate45 标准单元，同时生成参考报告。该流程只作为可综合性预检，不替代官方 Genus 物理综合报告。
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| DC 环境路径记录 | PASS | `/home/synopsys/syn/DC_ENV_SETUP.md`，DC `O-2018.06-SP1` |
+| Nangate45 逻辑库路径记录 | PASS | `/home/synopsys/syn/nangate45/db/nangate.db`，库名 `NangateOpenCellLibrary` |
+| 预综合计划文档 | PASS | `ref/local_dc_synthesis_plan.md` 已列出命令口径、目录结构、TCL 要点和实现清单 |
+| `hardware/syn` 目录 | PENDING | 待新增 Makefile、filelist、SDC、DC TCL、reports/outputs |
+| `analyze/elaborate/link/check_design` | PENDING | 待执行 DC 可综合性检查 |
+| `compile_ultra` + report | PENDING | 待生成 mapped netlist、area/timing/power/qor |
+| Genus 官方报告 | PENDING | 有 Cadence 环境后补最终比赛口径报告 |
+
+## 6. 本轮完成清单
 
 | 顺序 | 验证项 | 目标 |
 | --- | --- | --- |
@@ -143,10 +159,11 @@ SKIP: hardware/syn、SDC、Genus 面积/时序/功耗报告。原因：当前未
 | 7 | `make regression` | PASS：统一回归入口 10/10 PASS，日志保留问题已修复 |
 | 8 | `make legacy` | FAIL：legacy filelist/top 不匹配；不作为 baseline 阻塞 |
 
-## 6. 未验证或无效项
+## 7. 未验证或无效项
 
 | 项目 | 状态 | 原因/处理 |
 | --- | --- | --- |
-| P2 综合、面积、时序、功耗 | SKIP | 当前未安装/未配置综合环境，不能声明 `<=2M gates` 或目标频率收敛 |
+| DC/Nangate45 预综合 | PENDING | 已建立计划，尚未新增 `hardware/syn` 或执行 DC；完成后回填报告摘要 |
+| Genus 物理综合、面积、时序、功耗 | SKIP | 当前未安装/未配置 Cadence Genus 环境，不能声明 `<=2M gates` 或目标频率收敛 |
 | `make legacy` | FAIL | 旧 `fa_top`/`tb_flash_attention` 入口未被当前 filelist 覆盖；baseline 主入口是 `fa_ip_top` |
 | `make view` | PARTIAL | Makefile 有入口，但当前已验证的 IP/IRQ TB 未生成 FSDB；需要补 dump 后再验证波形 |

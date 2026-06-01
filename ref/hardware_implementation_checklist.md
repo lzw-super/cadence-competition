@@ -19,7 +19,7 @@
 - `部分实现`：baseline 主路径可用，但接口、覆盖、脚本或 directed test 仍有缺口。
 - `未实现`：当前仓库尚无对应实现或报告。
 
-当前结论：硬件已从 legacy SRAM-like core 推进到赛题 baseline 所需的集成 IP 形态，包含 AXI4-Lite CSR、AXI4 Master DMA、buffer controller、orchestration FSM、single-row FlashAttention core 和 `fa_ip_top`。`tb_fa_ip_top` 集成仿真已通过 random hex 向量，输出最大误差 1 LSB，`CYCLES=228,742`，满足 `<300,000 cycles`。仍未闭环的是默认 `make` 入口、standalone AXI-Lite 单元测试、多测试向量 RTL 回归、IRQ/error/soft_reset directed tests、bandwidth CSR、综合脚本、SDC 和面积/时序/功耗报告。
+当前结论：硬件已从 legacy SRAM-like core 推进到赛题 baseline 所需的集成 IP 形态，包含 AXI4-Lite CSR、AXI4 Master DMA、buffer controller、orchestration FSM、single-row FlashAttention core 和 `fa_ip_top`。当前 VCS 回归已覆盖 AXI4-Lite、DMA read/write、IRQ/W1C/back-to-back 和六类端到端向量，统一 `make regression` 为 10/10 PASS；六类 case 均为 `CYCLES=228,742`、`MaxAE<=1 LSB`，满足 `<300,000 cycles` 与精度阈值。仍未闭环的是综合脚本、SDC、面积/时序/功耗报告；在没有 Cadence Genus 环境前，先规划使用本地 DC + Nangate45 / FreePDK45 做可综合性预检，最终官方报告仍需 Genus。
 
 ## 1. 当前代码结构
 
@@ -129,9 +129,11 @@ hardware/
 | AXI-Lite 单元测试 | 部分实现 | `tb_fa_axi_lite.sv` | TB 存在，但最近记录为 timeout |
 | DMA 单元测试 | 已实现/仿真通过 | `tb_fa_dma.sv`, `tb_fa_dma_write.sv` | read/write/chained burst 有通过记录 |
 | 默认仿真入口 | 部分实现 | `Makefile`, `filelist_flashattention.f` | `make` 默认 `TOP=tb_flash_attention`，当前 filelist 只有 IP TB |
-| Genus 综合脚本 | 未实现 | 无 `hardware/syn` | 尚未建立 |
+| DC/Nangate45 预综合计划 | 已实现 | `ref/local_dc_synthesis_plan.md` | 已明确本地预检口径、库路径、目录结构和实现清单 |
+| DC/Nangate45 综合脚本 | 未实现 | 无 `hardware/syn` | 待新增 `run_dc_nangate45.tcl`、filelist、SDC、Makefile |
+| Genus 综合脚本 | 未实现 | 无 `hardware/syn` | 有 Cadence 环境后再建立官方综合脚本 |
 | SDC 约束 | 未实现 | 无 `.sdc` | 尚未建立 |
-| 面积/时序/功耗报告 | 未实现 | 无报告 | baseline 交付仍缺 |
+| 面积/时序/功耗报告 | 未实现 | 无报告 | 可先产出 DC/Nangate45 参考报告；最终 baseline 交付仍需 Genus 报告 |
 | RTL 架构/寄存器/验证文档 | 部分实现 | `ref/*.md` | 清单和赛题摘要已有，正式设计文档仍待补 |
 | CI/批量回归入口 | 未实现 | 无 | 可后续建立 `make regression` 或脚本 |
 
@@ -231,8 +233,9 @@ AXI DMA test: 55 PASS, 0 FAIL
 | P1 | bandwidth 统计交付 | 已实现/仿真通过 | `fa_pkg` 新增 `REG_RD_BYTES=0x44 / REG_WR_BYTES=0x48`，`fa_ip_top` 在 `start_pulse` 复位、`core_done` 边沿累计 task-level rd/wr bytes，集成 TB 读到 rd=20512 KB / wr=32 KB |
 | P1 | MAE real 格式打印 | 已实现/仿真通过 | `tb_fa_ip_top` 改用 `real'(sum_abs_err)/real'(N*D)` 打印 `MAE = 0.556274 LSB`，并报 MaxAE |
 | P1 | 回归入口 | 已实现/仿真通过 | `make regression` 串行跑 axi_lite/dma_write/dma_read/irq + 6 类 IP TEST，10/10 PASS（见 `regression.log`） |
-| P2 | 综合脚本和 SDC | 未实现 | 建立 `hardware/syn`、Genus TCL、时钟/复位/IO 约束 |
-| P2 | 面积/时序/功耗报告 | 未实现 | 跑 Genus/STA 后补 `<=2M gates` 和频率收敛证据 |
+| P2 | 本地 DC/Nangate45 预综合脚本和 SDC | 未实现 | 建立 `hardware/syn`、`fa_ip_top_rtl.f`、`run_dc_nangate45.tcl`、初始时钟/复位/IO 约束 |
+| P2 | DC/Nangate45 参考面积/时序/功耗报告 | 未实现 | 用于检查可综合性和 RTL 风险，不替代比赛 Genus 报告 |
+| P2 | Genus 官方综合脚本和报告 | 未实现 | 有 Cadence 环境后补 Genus 物理综合、2-input NAND 等效门数、Fmax 和功耗证据 |
 | P2 | 正式 RTL 设计文档 | 部分实现 | 补架构、接口、寄存器、数据流、验证和性能分析 |
 
 ## 5. Baseline 完成度判断
@@ -246,3 +249,21 @@ AXI DMA test: 55 PASS, 0 FAIL
 | 覆盖 | 端到端 random 已通过，多 case RTL 回归不足 |
 | 面积/时序 | 未闭环，不能声明满足 `<=2M gates` 或目标频率 |
 | 交付完整性 | RTL/TB/SIM 基本齐备，综合、约束、报告、正式文档仍缺 |
+
+## 6. 本地 DC / Nangate45 预综合实现清单
+
+官方 baseline 要求 Cadence Genus 物理综合报告。由于当前本机没有 Genus 环境，先建立 DC/Nangate45 预检流，用于判断 RTL 可综合性和提前定位面积/时序风险。详细命令口径见 `ref/local_dc_synthesis_plan.md`。
+
+| 优先级 | 项目 | 状态 | 验收标准 |
+| --- | --- | --- | --- |
+| P0 | 记录 DC 与 Nangate45 环境 | 已实现 | 已记录 `/home/synopsys/syn/DC_ENV_SETUP.md`、`/home/synopsys/syn/NANGATE45_DC_SETUP.md`、`/home/synopsys/syn/nangate45/db/nangate.db` |
+| P0 | 标明 DC 与 Genus 口径边界 | 已实现 | README、赛题摘要和本清单均说明 DC 只做预检，不替代 Genus 官方报告 |
+| P0 | 新增 `hardware/syn` 目录 | 未实现 | 包含 `Makefile`、`filelists/`、`constraints/`、`scripts/`、`reports/`、`outputs/` |
+| P0 | 新增 RTL 综合 filelist | 未实现 | 只包含 `hardware/rtl` 可综合模块，top 为 `fa_ip_top`，不包含 TB/仿真模型 |
+| P0 | 新增初始 SDC | 未实现 | `create_clock`、输入/输出 delay、reset false path；起步 10 ns，可扫频 |
+| P0 | 新增 DC Nangate45 TCL | 未实现 | 完成 `analyze -format sverilog`、`elaborate`、`link`、`check_design`、`compile_ultra`、`report_*` |
+| P1 | 跑 elaborate-only 检查 | 未实现 | 无 fatal error、无 unresolved module，warning 归档 |
+| P1 | 跑 mapped compile | 未实现 | mapped netlist 含 Nangate 标准单元，生成 `.ddc` 和 `.v` |
+| P1 | 生成参考报告 | 未实现 | `check/area/timing/power/qor` 报告落盘，并回填 `ref/hardware-validation.md` |
+| P1 | 处理综合阻塞项 | 未实现 | 重点看 unpacked array ports、`$readmemh` ROM、resident K/V memory、unconstrained path |
+| P2 | 准备 Genus 迁移说明 | 未实现 | 将 DC 的 filelist/SDC/报告字段迁移到 Genus，并补官方物理综合报告 |
