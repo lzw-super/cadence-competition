@@ -19,7 +19,7 @@
 - `部分实现`：baseline 主路径可用，但接口、覆盖、脚本或 directed test 仍有缺口。
 - `未实现`：当前仓库尚无对应实现或报告。
 
-当前结论：硬件已从 legacy SRAM-like core 推进到赛题 baseline 所需的集成 IP 形态，包含 AXI4-Lite CSR、AXI4 Master DMA、buffer controller、orchestration FSM、single-row FlashAttention core 和 `fa_ip_top`。当前 VCS 回归已覆盖 AXI4-Lite、DMA read/write、IRQ/W1C/back-to-back 和六类端到端向量，统一 `make regression` 为 10/10 PASS；六类 case 均为 `CYCLES=228,742`、`MaxAE<=1 LSB`，满足 `<300,000 cycles` 与精度阈值。仍未闭环的是综合脚本、SDC、面积/时序/功耗报告；在没有 Cadence Genus 环境前，先规划使用本地 DC + Nangate45 / FreePDK45 做可综合性预检，最终官方报告仍需 Genus。
+当前结论：硬件已从 legacy SRAM-like core 推进到赛题 baseline 所需的集成 IP 形态，包含 AXI4-Lite CSR、AXI4 Master DMA、buffer controller、orchestration FSM、single-row FlashAttention core 和 `fa_ip_top`。当前 VCS 回归已覆盖 AXI4-Lite、DMA read/write、IRQ/W1C/back-to-back 和六类端到端向量，统一 `make regression` 为 10/10 PASS；六类 case 均为 `CYCLES=228,742`、`MaxAE<=1 LSB`，满足 `<300,000 cycles` 与精度阈值。本地 DC + Nangate45 / FreePDK45 预综合流已建立并完成 `SYN_SMALL_KV` 降规模 mapped compile，生成 check/area/timing/power/qor 和 mapped netlist/DDC；该结果证明 RTL 可综合并可映射，但 10 ns 时序未收敛，且 full K/V resident buffer 配置在 16 GB RAM 本机上未完成。最终官方面积、时序、功耗交付仍需 Cadence Genus 物理综合报告。
 
 ## 1. 当前代码结构
 
@@ -112,9 +112,9 @@ hardware/
 | 端到端写回 O | 已实现/仿真通过 | `tb_fa_ip_top.sv` | 从 memory model 回读 O，与 `O_ref.hex` 比对 |
 | `<300,000 cycles` | 已实现/仿真通过 | `sim.log`, `REG_CYCLES` | random hex 集成仿真 `228,742 cycles` |
 | 精度阈值 `MAE<=0.03, MaxAE<=0.10` | 已实现/仿真通过 | `tb_fa_ip_top.sv`, `sim.log` | 最大 1 LSB，远低于 `0.10` |
-| 面积 `<=2M gates` | 未实现 | 无综合报告 | 需要 Genus 综合和 gate estimate |
-| 目标频率时序收敛 | 未实现 | 无 STA/时序报告 | 组合 dot、vector accumulate、large SRAM 是重点风险 |
-| 功耗报告 | 未实现 | 无报告 | 交付建议项 |
+| 面积 `<=2M gates` | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.area.rpt` | DC/Nangate45 `SYN_SMALL_KV` 参考面积已生成：cell area 1,023,445.907，非官方 Genus gate estimate |
+| 目标频率时序收敛 | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.qor.rpt` | DC/Nangate45 10 ns 预检未收敛：setup WNS -13.34 ns、TNS -250.69 ns；仍需架构/约束/Genus 闭环 |
+| 功耗报告 | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.power.rpt` | DC/Nangate45 低活动标注参考功耗已生成，total 约 35.3 mW；非 SAIF/Genus 官方功耗 |
 
 ### 2.4 验证与交付物
 
@@ -130,10 +130,10 @@ hardware/
 | DMA 单元测试 | 已实现/仿真通过 | `tb_fa_dma.sv`, `tb_fa_dma_write.sv` | read/write/chained burst 有通过记录 |
 | 默认仿真入口 | 部分实现 | `Makefile`, `filelist_flashattention.f` | `make` 默认 `TOP=tb_flash_attention`，当前 filelist 只有 IP TB |
 | DC/Nangate45 预综合计划 | 已实现 | `ref/local_dc_synthesis_plan.md` | 已明确本地预检口径、库路径、目录结构和实现清单 |
-| DC/Nangate45 综合脚本 | 未实现 | 无 `hardware/syn` | 待新增 `run_dc_nangate45.tcl`、filelist、SDC、Makefile |
-| Genus 综合脚本 | 未实现 | 无 `hardware/syn` | 有 Cadence 环境后再建立官方综合脚本 |
-| SDC 约束 | 未实现 | 无 `.sdc` | 尚未建立 |
-| 面积/时序/功耗报告 | 未实现 | 无报告 | 可先产出 DC/Nangate45 参考报告；最终 baseline 交付仍需 Genus 报告 |
+| DC/Nangate45 综合脚本 | 已实现 | `hardware/syn/scripts/run_dc_nangate45.tcl` | 默认 `make compile` 使用 `SYN_SMALL_KV` 降规模配置，已完成 mapped compile |
+| Genus 综合脚本 | 未实现 | 无 Genus 脚本/报告 | 有 Cadence 环境后再建立官方综合脚本 |
+| SDC 约束 | 已实现 | `hardware/syn/constraints/fa_ip_top.sdc` | 10 ns clock、IO delay、reset false path、load/driving cell、transition/fanout 约束已建立 |
+| 面积/时序/功耗报告 | 部分实现 | `hardware/syn/reports/nangate45/` | DC/Nangate45 参考报告已生成；最终 baseline 交付仍需 Genus 报告 |
 | RTL 架构/寄存器/验证文档 | 部分实现 | `ref/*.md` | 清单和赛题摘要已有，正式设计文档仍待补 |
 | CI/批量回归入口 | 未实现 | 无 | 可后续建立 `make regression` 或脚本 |
 
@@ -233,8 +233,8 @@ AXI DMA test: 55 PASS, 0 FAIL
 | P1 | bandwidth 统计交付 | 已实现/仿真通过 | `fa_pkg` 新增 `REG_RD_BYTES=0x44 / REG_WR_BYTES=0x48`，`fa_ip_top` 在 `start_pulse` 复位、`core_done` 边沿累计 task-level rd/wr bytes，集成 TB 读到 rd=20512 KB / wr=32 KB |
 | P1 | MAE real 格式打印 | 已实现/仿真通过 | `tb_fa_ip_top` 改用 `real'(sum_abs_err)/real'(N*D)` 打印 `MAE = 0.556274 LSB`，并报 MaxAE |
 | P1 | 回归入口 | 已实现/仿真通过 | `make regression` 串行跑 axi_lite/dma_write/dma_read/irq + 6 类 IP TEST，10/10 PASS（见 `regression.log`） |
-| P2 | 本地 DC/Nangate45 预综合脚本和 SDC | 未实现 | 建立 `hardware/syn`、`fa_ip_top_rtl.f`、`run_dc_nangate45.tcl`、初始时钟/复位/IO 约束 |
-| P2 | DC/Nangate45 参考面积/时序/功耗报告 | 未实现 | 用于检查可综合性和 RTL 风险，不替代比赛 Genus 报告 |
+| P2 | 本地 DC/Nangate45 预综合脚本和 SDC | 已实现 | 已建立 `hardware/syn`、`fa_ip_top_rtl.f`、`run_dc_nangate45.tcl`、`run_dc_nangate45_full.tcl`、Makefile 和 10 ns 初始 SDC |
+| P2 | DC/Nangate45 参考面积/时序/功耗报告 | 已实现 | `SYN_SMALL_KV` 降规模 mapped compile 已生成 check/area/timing/power/qor、mapped Verilog 和 DDC；用于检查可综合性和 RTL 风险，不替代比赛 Genus 报告 |
 | P2 | Genus 官方综合脚本和报告 | 未实现 | 有 Cadence 环境后补 Genus 物理综合、2-input NAND 等效门数、Fmax 和功耗证据 |
 | P2 | 正式 RTL 设计文档 | 部分实现 | 补架构、接口、寄存器、数据流、验证和性能分析 |
 
@@ -247,8 +247,8 @@ AXI DMA test: 55 PASS, 0 FAIL
 | 精度 | random 集成仿真已满足赛题阈值 |
 | 性能 | random 集成仿真 `CYCLES=228,742`，满足 `<300,000 cycles` |
 | 覆盖 | 端到端 random 已通过，多 case RTL 回归不足 |
-| 面积/时序 | 未闭环，不能声明满足 `<=2M gates` 或目标频率 |
-| 交付完整性 | RTL/TB/SIM 基本齐备，综合、约束、报告、正式文档仍缺 |
+| 面积/时序 | DC/Nangate45 `SYN_SMALL_KV` 预综合已生成参考面积/时序/功耗报告，但 10 ns 时序未收敛，不能声明满足 `<=2M gates` 或目标频率 |
+| 交付完整性 | RTL/TB/SIM 和本地 DC 预综合流基本齐备，官方 Genus 综合报告、正式设计文档仍缺 |
 
 ## 6. 本地 DC / Nangate45 预综合实现清单
 
@@ -258,12 +258,25 @@ AXI DMA test: 55 PASS, 0 FAIL
 | --- | --- | --- | --- |
 | P0 | 记录 DC 与 Nangate45 环境 | 已实现 | 已记录 `/home/synopsys/syn/DC_ENV_SETUP.md`、`/home/synopsys/syn/NANGATE45_DC_SETUP.md`、`/home/synopsys/syn/nangate45/db/nangate.db` |
 | P0 | 标明 DC 与 Genus 口径边界 | 已实现 | README、赛题摘要和本清单均说明 DC 只做预检，不替代 Genus 官方报告 |
-| P0 | 新增 `hardware/syn` 目录 | 未实现 | 包含 `Makefile`、`filelists/`、`constraints/`、`scripts/`、`reports/`、`outputs/` |
-| P0 | 新增 RTL 综合 filelist | 未实现 | 只包含 `hardware/rtl` 可综合模块，top 为 `fa_ip_top`，不包含 TB/仿真模型 |
-| P0 | 新增初始 SDC | 未实现 | `create_clock`、输入/输出 delay、reset false path；起步 10 ns，可扫频 |
-| P0 | 新增 DC Nangate45 TCL | 未实现 | 完成 `analyze -format sverilog`、`elaborate`、`link`、`check_design`、`compile_ultra`、`report_*` |
-| P1 | 跑 elaborate-only 检查 | 未实现 | 无 fatal error、无 unresolved module，warning 归档 |
-| P1 | 跑 mapped compile | 未实现 | mapped netlist 含 Nangate 标准单元，生成 `.ddc` 和 `.v` |
-| P1 | 生成参考报告 | 未实现 | `check/area/timing/power/qor` 报告落盘，并回填 `ref/hardware-validation.md` |
-| P1 | 处理综合阻塞项 | 未实现 | 重点看 unpacked array ports、`$readmemh` ROM、resident K/V memory、unconstrained path |
-| P2 | 准备 Genus 迁移说明 | 未实现 | 将 DC 的 filelist/SDC/报告字段迁移到 Genus，并补官方物理综合报告 |
+| P0 | 新增 `hardware/syn` 目录 | 已实现 | 已包含 `Makefile`、`filelists/`、`constraints/`、`scripts/`、`reports/`、`outputs/` |
+| P0 | 新增 RTL 综合 filelist | 已实现 | `hardware/syn/filelists/fa_ip_top_rtl.f` 只包含 `hardware/rtl` 可综合模块，top 为 `fa_ip_top`，不包含 TB/仿真模型 |
+| P0 | 新增初始 SDC | 已实现 | `hardware/syn/constraints/fa_ip_top.sdc` 包含 `create_clock`、输入/输出 delay、reset false path；起步 10 ns |
+| P0 | 新增 DC Nangate45 TCL | 已实现 | `run_dc_nangate45.tcl` 完成 `analyze -format sverilog`、`elaborate`、`link`、`check_design`、`compile`、`report_*`；另有 full 配置脚本保留 `compile_ultra` |
+| P1 | 跑 elaborate-only 检查 | 已实现 | `make elab` 通过，无 fatal error、无 unresolved module；warning 已归档到 DC log/check report |
+| P1 | 跑 mapped compile | 部分实现 | `make compile` 在 `SYN_SMALL_KV` 降规模配置通过，生成 Nangate mapped `.ddc` 和 `.v`；full K/V 配置在 16 GB RAM 本机未完成 |
+| P1 | 生成参考报告 | 已实现 | `check/area/timing/power/qor` 报告已落盘，并回填 `ref/hardware-validation.md` |
+| P1 | 处理综合阻塞项 | 部分实现 | 已绕开大型 K/V reset loop 和 full K/V compile 内存瓶颈；仍需处理 `fa_axi_master` latch warning、`$readmemh` ROM 初始化、full K/V SRAM 宏化和 10 ns timing violation |
+| P2 | 准备 Genus 迁移说明 | 部分实现 | DC 的 filelist/SDC/报告字段已可迁移；仍需补 Cadence Genus 官方脚本和物理综合报告 |
+
+### 6.1 综合慢原因
+
+默认 `make compile` 使用 `SYN_SMALL_KV` 降规模配置，但 DC 仍用了约 `4993 s` CPU / `4906.76 s` wall。QoR 显示 resource sharing、logic optimization、mapping optimization 分别耗时约 `558 s`、`1475 s`、`2670 s`，慢点主要来自 RTL 结构本身：
+
+| 原因 | 证据 | 处理方向 |
+| --- | --- | --- |
+| `fa_core` 组合 datapath 太大 | `u_core` 占总面积约 90.7%，关键路径 483 级逻辑，setup WNS -13.34 ns | 给 row max、softmax、PV accumulate、normalize 加 pipeline；减少单拍组合链 |
+| 大量乘法/加法映射 | area report 中 `u_core` 有大量 `DW_mult_tc` / `DW01_add` | 限制并行展开、做多周期复用，或明确 DesignWare/流水化策略 |
+| K/V resident buffer 不适合直接综合为寄存器 | `SYN_SMALL_KV` 下 K/V 各 4096 bit；full 配置会放大到 K/V 各 262,144 bit | SRAM/memory macro 化，或改 tile/ping-pong buffer |
+| reciprocal 初值含除法/宽乘法 | `fa_reciprocal` 展开出 DesignWare div/mult 逻辑 | 用 LUT/分段近似或流水 NR，避免大组合除法 |
+| 高扇出和严约束增加优化工作 | DC 报 `u_core/u_recip/clk` 17,718 loads；SDC 有 `set_max_fanout 8` / `set_max_transition 0.20` | 后续用 CTS/物理综合处理 clock，逻辑综合阶段放宽或分层约束 |
+| 当前 full 配置不适合 16 GB RAM 本机直接跑 | `make compile_full` 未完成，默认脚本改用 `compile -map_effort medium` | full 配置转 memory macro flow 或在更大内存机器上跑 |

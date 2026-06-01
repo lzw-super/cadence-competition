@@ -158,10 +158,12 @@ module fa_buf_ctrl
             o_beat_q    <= '0;
             load_done   <= 1'b0;
             store_done  <= 1'b0;
+`ifndef SYNTHESIS
             for (int i = 0; i < KV_BUF_DEPTH; i++) begin
                 k_mem[i] <= '0;
                 v_mem[i] <= '0;
             end
+`endif
             for (int i = 0; i < D; i++) begin
                 q_buf_r[i] <= '0;
                 o_buf_r[i] <= '0;

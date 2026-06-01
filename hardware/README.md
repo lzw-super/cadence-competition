@@ -158,31 +158,34 @@ make vectors
 
 `1 LSB = 1/256 = 0.00390625`，因此当前 RTL 端到端 `MaxAE <= 1 LSB` 低于赛题 `MaxAE <= 0.10`。`228,742 cycles` 低于 baseline 目标 `<300,000 cycles`。
 
-## 本地 DC 预综合计划
+## 本地 DC 预综合结果
 
 赛题 baseline 官方口径要求 Cadence Genus 物理综合报告。当前本机没有 Genus 环境，因此综合闭环分两步处理：
 
-1. 先用本地 Synopsys Design Compiler `O-2018.06-SP1` + Nangate45 / FreePDK45 (`/home/synopsys/syn/nangate45/db/nangate.db`) 做可综合性预检。
+1. 先用本地 Synopsys Design Compiler `O-2018.06-SP1` + Nangate45 / FreePDK45 (`/home/synopsys/syn/nangate45/db/nangate.db`) 做可综合性预检。当前这一步已完成 `SYN_SMALL_KV` 降规模 mapped compile。
 2. 有 Cadence 环境后，再迁移到 Genus 物理综合流，生成最终提交所需的面积、时序、功耗报告。
 
 本地 DC 预检目标是确认 `fa_ip_top` 及其 RTL 子模块可以 `analyze/elaborate/link/compile`，并提前暴露不可综合语法、未解析模块、未约束路径、过长组合路径和 inferred memory 风险。DC/Nangate45 报告只能作为工程参考，不能替代官方 Genus 报告，也不能直接声明满足 `<= 2M gates`。
 
-详细计划和实现清单见 `../ref/local_dc_synthesis_plan.md`。后续建议新增：
+当前综合入口：
 
-```text
-hardware/syn/
-  Makefile
-  filelists/fa_ip_top_rtl.f
-  constraints/fa_ip_top.sdc
-  scripts/run_dc_nangate45.tcl
-  reports/nangate45/
-  outputs/nangate45/
+```bash
+cd hardware/syn
+make elab         # analyze/elaborate/link/check_design
+make compile      # SYN_SMALL_KV mapped compile
+make compile_full # full K/V 配置，当前本机未完成
 ```
+
+已生成 `reports/nangate45/fa_ip_top.{check,area,timing,power,qor}.rpt`、`outputs/nangate45/fa_ip_top_mapped.v` 和 `outputs/nangate45/fa_ip_top.ddc`。`make compile` 无 fatal error、无 unresolved module/black box，mapped netlist 中已出现 Nangate 标准单元；但 10 ns 时序未收敛，QoR 报告显示 setup WNS `-13.34 ns`、TNS `-250.69 ns`。详细结果和实现清单见 `../ref/local_dc_synthesis_plan.md` 与 `../ref/hardware-validation.md`。
 
 ## 已知限制
 
-- 尚未建立 `hardware/syn`、SDC、DC/Nangate45 预综合脚本或 Genus 官方面积/时序/功耗报告，不能声明 `<=2M gates` 或目标频率收敛。
+- `hardware/syn` 已建立，但默认 `make compile` 使用 `SYN_SMALL_KV` 降规模配置，不是完整 `N=256` resident K/V 功能等价网表。
+- 10 ns DC/Nangate45 预综合时序未收敛，不能声明目标频率闭合。
+- 尚无 Cadence Genus 官方面积/时序/功耗报告，不能声明官方 `<=2M gates`。
 - `CTRL.SOFT_RESET` 目前作为 CSR 位保存，未联动为全局内部软复位。
+- `fa_exp_lut.sv` 中的 `$readmemh` initial block 会被 DC 忽略，后续正式综合应改成综合友好的 ROM/LUT 建模。
+- `fa_axi_master.sv` 当前有 DC latch warning，需要在后续 lint/综合清理中处理。
 - `make view` 入口存在，但当前已验证的 IP/IRQ testbench 没有实际 `$fsdbDumpfile/$fsdbDumpvars` 调用；需要波形时应先补受 plusarg 控制的 FSDB dump。
 - `fa_top.sv` / `tb_flash_attention.sv` 是 legacy local-core 路径；当前 baseline 主入口是 `fa_ip_top.sv`。
 - K/V resident buffer 简化了控制和验证，但综合面积可能较大，后续若做 P2 优化应考虑 tile/ping-pong buffer 和 DMA/compute overlap。

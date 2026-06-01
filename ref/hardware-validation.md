@@ -1,9 +1,9 @@
 # FlashAttention 硬件 baseline 验证记录
 
 创建时间：2026-05-30 07:31:59 PDT  
-验证范围：`hardware/rtl`、`hardware/tb`、`hardware/sim`  
-验证环境：本地 VCS/Verdi 仿真入口；P2 综合/面积/时序/功耗闭环尚未执行
-当前结论：baseline 主路径验证通过。AXI4-Lite CSR、AXI4 Master DMA read/write、IRQ/W1C/back-to-back 控制路径、`fa_ip_top` 六类端到端向量、统一 `make regression` 均已通过。P2 综合/面积/时序/功耗未验证；当前计划先用本地 DC + Nangate45 / FreePDK45 做可综合性预检，最终仍需 Cadence Genus 物理综合报告作为比赛提交口径。legacy `fa_top` 入口当前不可用且不作为 baseline 主入口。
+验证范围：`hardware/rtl`、`hardware/tb`、`hardware/sim`、`hardware/syn`
+验证环境：本地 VCS/Verdi 仿真入口；本地 Synopsys DC O-2018.06-SP1 + Nangate45 / FreePDK45 预综合入口
+当前结论：baseline 主路径验证通过。AXI4-Lite CSR、AXI4 Master DMA read/write、IRQ/W1C/back-to-back 控制路径、`fa_ip_top` 六类端到端向量、统一 `make regression` 均已通过。本地 DC/Nangate45 预综合流已建立，`SYN_SMALL_KV` 降规模配置完成 elaborate-only 和 mapped compile，生成 check/area/timing/power/qor、mapped Verilog 和 DDC；该结果证明 RTL 可综合并可映射，但 10 ns 时序未收敛，full K/V resident buffer 配置在 16 GB RAM 本机未完成。最终仍需 Cadence Genus 物理综合报告作为比赛提交口径。legacy `fa_top` 入口当前不可用且不作为 baseline 主入口。
 
 状态标记：
 
@@ -27,7 +27,10 @@
 | 2026-05-30 07:40 PDT | 修复回归日志保留 | `hardware/sim/Makefile` | PASS | `clean` 改为只删 `compile.log/sim.log`，`regression` 使用 `REGRESSION_LOG` |
 | 2026-05-30 07:43 PDT | 修正后统一回归 | `cd hardware/sim && make regression` | PASS | 10/10 PASS：`axi_lite`、`dma_write`、`dma_read`、`irq`、6 类 IP 向量 |
 | 2026-05-30 07:46 PDT | legacy local-core 入口 | `cd hardware/sim && make legacy` | FAIL | `filelist_flashattention.f` 未包含 `tb_flash_attention`，VCS 报 `Top module ... tb_flash_attention is not found`；非 baseline 阻塞 |
-| 2026-06-01 | 建立本地 DC 预综合口径 | `ref/local_dc_synthesis_plan.md` | PASS | 已记录 DC `O-2018.06-SP1`、Nangate45 `/home/synopsys/syn/nangate45/db/nangate.db`、预期 `hardware/syn` 结构和实现清单；尚未执行综合 |
+| 2026-06-01 | 建立本地 DC 预综合口径 | `ref/local_dc_synthesis_plan.md` | PASS | 已记录 DC `O-2018.06-SP1`、Nangate45 `/home/synopsys/syn/nangate45/db/nangate.db`、`hardware/syn` 结构和实现清单 |
+| 2026-06-01 | DC elaborate-only 预检 | `cd hardware/syn && make elab` | PASS | RTL analyze/elaborate/link/check_design 完成，无 fatal error、无 unresolved module；warning 已归档 |
+| 2026-06-01 | DC/Nangate45 mapped compile | `cd hardware/syn && make compile` | PARTIAL | `SYN_SMALL_KV` 降规模配置完成 mapped compile，生成 reports/outputs；full K/V 配置在 16 GB RAM 本机未完成 |
+| 2026-06-01 | DC/Nangate45 参考报告归档 | `hardware/syn/reports/nangate45/` | PARTIAL | cell area 1,023,445.907；setup WNS -13.34 ns、TNS -250.69 ns；power 约 35.3 mW；10 ns 时序未收敛 |
 
 ## 2. 模块验证矩阵
 
@@ -125,26 +128,57 @@ cd hardware/sim
 make view
 ```
 
-P2 综合相关验证本轮跳过：
+本地 DC/Nangate45 预综合已执行：
 
-```text
-SKIP: hardware/syn、SDC、DC/Nangate45 预综合报告、Genus 面积/时序/功耗报告。
-原因：当前只完成仿真闭环；本地 DC 预综合流尚未实现，Cadence Genus 环境尚未配置。
+```bash
+cd hardware/syn
+make elab
+make compile
 ```
 
-## 5. 本地 DC/Nangate45 预综合计划
+```text
+PASS: `make elab` 完成 analyze/elaborate/link/check_design，无 fatal error、无 unresolved module。
+PARTIAL: `make compile` 在 `SYN_SMALL_KV` 降规模配置完成 mapped compile，生成 reports/outputs；full K/V 配置受本机 16 GB RAM 限制未完成。
+LIMITATION: DC/Nangate45 只作为本地可综合性预检，不能替代 Cadence Genus 官方面积/时序/功耗报告。
+```
 
-当前本机可用 DC 与 Nangate45 / FreePDK45 资料位于 `/home/synopsys/syn`，但本仓库尚未建立 `hardware/syn`。预综合目标是先证明 RTL 可被 DC 读入、展开、链接并映射到 Nangate45 标准单元，同时生成参考报告。该流程只作为可综合性预检，不替代官方 Genus 物理综合报告。
+## 5. 本地 DC/Nangate45 预综合结果
+
+当前本机可用 DC 与 Nangate45 / FreePDK45 资料位于 `/home/synopsys/syn`。本仓库已建立 `hardware/syn`，用于证明 RTL 可被 DC 读入、展开、链接并映射到 Nangate45 标准单元，同时生成参考报告。该流程只作为可综合性预检，不替代官方 Genus 物理综合报告。
 
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
 | DC 环境路径记录 | PASS | `/home/synopsys/syn/DC_ENV_SETUP.md`，DC `O-2018.06-SP1` |
 | Nangate45 逻辑库路径记录 | PASS | `/home/synopsys/syn/nangate45/db/nangate.db`，库名 `NangateOpenCellLibrary` |
 | 预综合计划文档 | PASS | `ref/local_dc_synthesis_plan.md` 已列出命令口径、目录结构、TCL 要点和实现清单 |
-| `hardware/syn` 目录 | PENDING | 待新增 Makefile、filelist、SDC、DC TCL、reports/outputs |
-| `analyze/elaborate/link/check_design` | PENDING | 待执行 DC 可综合性检查 |
-| `compile_ultra` + report | PENDING | 待生成 mapped netlist、area/timing/power/qor |
+| `hardware/syn` 目录 | PASS | 已包含 Makefile、filelist、SDC、DC TCL、reports/outputs |
+| `analyze/elaborate/link/check_design` | PASS | `make elab` 通过，无 fatal error、无 unresolved module |
+| mapped compile + report | PARTIAL | `make compile` 在 `SYN_SMALL_KV` 降规模配置通过；full K/V 配置受本机内存限制未完成 |
+| mapped netlist/DDC | PASS | `outputs/nangate45/fa_ip_top_mapped.v`、`outputs/nangate45/fa_ip_top.ddc` 已生成 |
 | Genus 官方报告 | PENDING | 有 Cadence 环境后补最终比赛口径报告 |
+
+`SYN_SMALL_KV` mapped compile 参考指标：
+
+| 报告 | 文件 | 关键结果 |
+| --- | --- | --- |
+| area | `hardware/syn/reports/nangate45/fa_ip_top.area.rpt` | cell area 1,023,445.907；cells 568,051；sequential cells 18,122；`u_core` 约 90.7% area |
+| QoR | `hardware/syn/reports/nangate45/fa_ip_top.qor.rpt` | 10 ns setup WNS -13.34 ns、TNS -250.69 ns、33 条 setup violating paths；hold WNS -0.10 ns、17,127 条 hold violations |
+| timing | `hardware/syn/reports/nangate45/fa_ip_top.timing.rpt` | 关键路径从 `u_core/scores_q_reg[0][14]` 到 `u_core/m_new_q_reg[9]`，长组合路径在 `u_core` 内 |
+| power | `hardware/syn/reports/nangate45/fa_ip_top.power.rpt` | 低活动标注估计 total 约 35.3 mW，`u_core` 约 68.9% power；非 SAIF/Genus 官方功耗 |
+| check | `hardware/syn/reports/nangate45/fa_ip_top.check.rpt` | 无 fatal error，但仍有大量 LINT warnings，需要后续清理 |
+
+日志检查摘要：
+
+| 文件 | `Error:` | `Warning:` | 备注 |
+| --- | ---: | ---: | --- |
+| `hardware/syn/elab_dc_nangate45.log` | 0 | 46 | `make elab`，无 unresolved module/black box |
+| `hardware/syn/dc_nangate45.log` | 0 | 204 | `make compile`，完成 `Optimization Complete` 并写出 Verilog/DDC |
+| `hardware/syn/reports/nangate45/fa_ip_top.check.pre_compile.rpt` | 0 | 526 | 预综合 lint，主要为无负载/常量连接/位宽符号类 warning |
+| `hardware/syn/reports/nangate45/fa_ip_top.check.rpt` | 0 | 31,961 | 综合后大量无负载/优化遗留 warning，需要后续清理 |
+
+综合耗时分析：`make compile` 在 `SYN_SMALL_KV` 下仍耗费约 `4993 s` CPU / `4906.76 s` wall。主要原因是 `fa_core` 占总面积约 90.7%，包含大量 64 路乘法/加法、PV accumulate 和 normalize 组合逻辑；关键路径有 483 级逻辑且 10 ns 下 WNS 为 -13.34 ns，DC 会反复尝试 mapping/重构/缓冲但无法真正收敛。K/V resident buffer 若用 full 配置会从当前 smoke flow 的 K/V 各 4096 bit 放大到各 262,144 bit，若不使用 SRAM macro 会进一步拖慢并放大面积。`fa_reciprocal` 的宽除法/乘法、`set_max_fanout 8`、`set_max_transition 0.20` 和高扇出 clock 估计也增加了优化成本。
+
+已知综合风险：`fa_axi_master.sv` 仍有 DC latch warning，`fa_exp_lut.sv` 的 `$readmemh` initial block 会被 DC 忽略，full K/V resident buffer 应改为 SRAM macro 或等效 memory macro flow，10 ns setup/hold 均未收敛。
 
 ## 6. 本轮完成清单
 
@@ -158,12 +192,14 @@ SKIP: hardware/syn、SDC、DC/Nangate45 预综合报告、Genus 面积/时序/�
 | 6 | `make ip TEST=<6 cases>` | PASS：主 IP 在六类向量上的精度、周期、带宽统计均通过 |
 | 7 | `make regression` | PASS：统一回归入口 10/10 PASS，日志保留问题已修复 |
 | 8 | `make legacy` | FAIL：legacy filelist/top 不匹配；不作为 baseline 阻塞 |
+| 9 | `cd hardware/syn && make elab` | PASS：DC 可读入、展开并链接 `fa_ip_top` |
+| 10 | `cd hardware/syn && make compile` | PARTIAL：`SYN_SMALL_KV` 降规模 mapped compile 通过并生成报告；full K/V 配置未完成 |
 
 ## 7. 未验证或无效项
 
 | 项目 | 状态 | 原因/处理 |
 | --- | --- | --- |
-| DC/Nangate45 预综合 | PENDING | 已建立计划，尚未新增 `hardware/syn` 或执行 DC；完成后回填报告摘要 |
-| Genus 物理综合、面积、时序、功耗 | SKIP | 当前未安装/未配置 Cadence Genus 环境，不能声明 `<=2M gates` 或目标频率收敛 |
+| DC/Nangate45 预综合 | PARTIAL | `SYN_SMALL_KV` 降规模配置已完成；full K/V 配置未完成，且 10 ns timing 未收敛 |
+| Genus 物理综合、面积、时序、功耗 | SKIP | 当前未安装/未配置 Cadence Genus 环境，不能声明官方 `<=2M gates` 或目标频率收敛 |
 | `make legacy` | FAIL | 旧 `fa_top`/`tb_flash_attention` 入口未被当前 filelist 覆盖；baseline 主入口是 `fa_ip_top` |
 | `make view` | PARTIAL | Makefile 有入口，但当前已验证的 IP/IRQ TB 未生成 FSDB；需要补 dump 后再验证波形 |

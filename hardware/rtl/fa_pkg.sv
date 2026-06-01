@@ -62,6 +62,11 @@ package fa_pkg;
     // ---------- Buffer sizes ----------
     // Whole-sequence KV resident: fa_core indexes K/V with row=j_tile+bj across
     // the full N rows, so the buffer must hold all N*D elements (32 KB at Q8.8).
+    // SYN_SMALL_KV reduces KV buffer to 4 rows for memory-limited synthesis flows.
+`ifdef SYN_SMALL_KV
+    localparam int KV_BUF_DEPTH = 4 * D; // 256 elements — synthesis-only reduced config
+`else
     localparam int KV_BUF_DEPTH = N * D; // 16384 elements (single bank)
+`endif
 
 endpackage
