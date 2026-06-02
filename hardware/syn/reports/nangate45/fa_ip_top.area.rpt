@@ -3,7 +3,7 @@
 Report : area
 Design : fa_ip_top
 Version: O-2018.06-SP1
-Date   : Mon Jun  1 04:44:42 2026
+Date   : Mon Jun  1 10:38:58 2026
 ****************************************
 
 Information: Updating design information... (UID-85)
@@ -12,677 +12,565 @@ Library(s) Used:
 
     NangateOpenCellLibrary (File: /home/synopsys/syn/nangate45/db/nangate.db)
 
-Number of ports:                        83432
-Number of nets:                        733541
-Number of cells:                       568051
-Number of combinational cells:         549430
-Number of sequential cells:             18122
+Number of ports:                        64120
+Number of nets:                        340377
+Number of cells:                       245758
+Number of combinational cells:         226136
+Number of sequential cells:             19235
 Number of macros/black boxes:               0
-Number of buf/inv:                     155620
+Number of buf/inv:                      54440
 Number of references:                      16
 
-Combinational area:             935713.520711
-Buf/Inv area:                    98730.687192
-Noncombinational area:           87732.386292
+Combinational area:             374109.849103
+Buf/Inv area:                    35252.979650
+Noncombinational area:           93395.526474
 Macro/Black Box area:                0.000000
 Net Interconnect area:      undefined  (Wire load has zero net area)
 
-Total cell area:               1023445.907003
+Total cell area:                467505.375578
 Total area:                 undefined
 
 Hierarchical area distribution
 ------------------------------
 
-                                  Global cell area               Local cell area
-                                  ---------------------  ------------------------------- 
-Hierarchical cell                 Absolute      Percent  Combi-       Noncombi-   Black-
-                                  Total         Total    national     national    boxes   Design
---------------------------------  ------------  -------  -----------  ----------  ------  ---------------------------
-fa_ip_top                         1023445.9070    100.0     151.6200    351.1200  0.0000  fa_ip_top
-add_104                               106.4000      0.0     106.4000      0.0000  0.0000  fa_ip_top_DW01_add_1
-add_105                               106.4000      0.0     106.4000      0.0000  0.0000  fa_ip_top_DW01_add_0
-u_buf                               87752.6011      8.6   38207.7081  48077.9030  0.0000  fa_buf_ctrl
-u_buf/add_120                         231.1540      0.0     231.1540      0.0000  0.0000  fa_buf_ctrl_DW01_add_1
-u_buf/add_138                         231.1540      0.0     231.1540      0.0000  0.0000  fa_buf_ctrl_DW01_add_0
-u_buf/add_196                          16.4920      0.0      16.4920      0.0000  0.0000  fa_buf_ctrl_DW01_inc_1
-u_buf/r1617                           950.4180      0.1     950.4180      0.0000  0.0000  fa_buf_ctrl_DW_mult_uns_0
-u_buf/r1622                            37.7720      0.0      37.7720      0.0000  0.0000  fa_buf_ctrl_DW01_inc_2
-u_core                             927776.0817     90.7   34413.7501  34294.3171  0.0000  fa_core
-u_core/add_245_S2                      81.9280      0.0      81.9280      0.0000  0.0000  fa_core_DW01_inc_0
-u_core/add_271                         63.0420      0.0      63.0420      0.0000  0.0000  fa_core_DW01_add_3
-u_core/add_275                         32.1860      0.0      32.1860      0.0000  0.0000  fa_core_DW01_add_2
-u_core/add_345                        194.7120      0.0     194.7120      0.0000  0.0000  fa_core_DW01_add_1
-u_core/add_349                        270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_70
-u_core/add_349_I10                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_69
-u_core/add_349_I11                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_7
-u_core/add_349_I12                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_8
-u_core/add_349_I13                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_9
-u_core/add_349_I14                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_10
-u_core/add_349_I15                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_11
-u_core/add_349_I16                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_12
-u_core/add_349_I17                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_13
-u_core/add_349_I18                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_14
-u_core/add_349_I19                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_15
-u_core/add_349_I2                     270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_17
-u_core/add_349_I20                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_16
-u_core/add_349_I21                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_18
-u_core/add_349_I22                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_19
-u_core/add_349_I23                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_20
-u_core/add_349_I24                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_21
-u_core/add_349_I25                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_22
-u_core/add_349_I26                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_23
-u_core/add_349_I27                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_24
-u_core/add_349_I28                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_25
-u_core/add_349_I29                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_26
-u_core/add_349_I3                     270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_28
-u_core/add_349_I30                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_27
-u_core/add_349_I31                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_29
-u_core/add_349_I32                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_30
-u_core/add_349_I33                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_31
-u_core/add_349_I34                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_32
-u_core/add_349_I35                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_33
-u_core/add_349_I36                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_34
-u_core/add_349_I37                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_35
-u_core/add_349_I38                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_36
-u_core/add_349_I39                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_37
-u_core/add_349_I4                     270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_39
-u_core/add_349_I40                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_38
-u_core/add_349_I41                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_40
-u_core/add_349_I42                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_41
-u_core/add_349_I43                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_42
-u_core/add_349_I44                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_43
-u_core/add_349_I45                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_44
-u_core/add_349_I46                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_45
-u_core/add_349_I47                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_46
-u_core/add_349_I48                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_47
-u_core/add_349_I49                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_48
-u_core/add_349_I5                     270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_50
-u_core/add_349_I50                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_49
-u_core/add_349_I51                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_51
-u_core/add_349_I52                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_52
-u_core/add_349_I53                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_53
-u_core/add_349_I54                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_54
-u_core/add_349_I55                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_55
-u_core/add_349_I56                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_56
-u_core/add_349_I57                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_57
-u_core/add_349_I58                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_58
-u_core/add_349_I59                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_59
-u_core/add_349_I6                     270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_61
-u_core/add_349_I60                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_60
-u_core/add_349_I61                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_62
-u_core/add_349_I62                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_63
-u_core/add_349_I63                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_64
-u_core/add_349_I64                    270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_65
-u_core/add_349_I7                     270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_66
-u_core/add_349_I8                     270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_67
-u_core/add_349_I9                     270.7880      0.0     270.7880      0.0000  0.0000  fa_core_DW01_add_68
-u_core/add_377                         63.3080      0.0      63.3080      0.0000  0.0000  fa_core_DW01_add_0
-u_core/mult_168                      7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_58
-u_core/mult_168_I10                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_67
-u_core/mult_168_I11                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_68
-u_core/mult_168_I12                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_69
-u_core/mult_168_I13                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_70
-u_core/mult_168_I14                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_71
-u_core/mult_168_I15                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_72
-u_core/mult_168_I16                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_73
-u_core/mult_168_I17                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_74
-u_core/mult_168_I18                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_75
-u_core/mult_168_I19                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_76
-u_core/mult_168_I2                   7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_59
-u_core/mult_168_I20                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_77
-u_core/mult_168_I21                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_78
-u_core/mult_168_I22                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_79
-u_core/mult_168_I23                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_80
-u_core/mult_168_I24                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_81
-u_core/mult_168_I25                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_82
-u_core/mult_168_I26                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_83
-u_core/mult_168_I27                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_84
-u_core/mult_168_I28                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_85
-u_core/mult_168_I29                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_86
-u_core/mult_168_I3                   7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_60
-u_core/mult_168_I30                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_87
-u_core/mult_168_I31                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_88
-u_core/mult_168_I32                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_89
-u_core/mult_168_I33                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_90
-u_core/mult_168_I34                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_91
-u_core/mult_168_I35                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_92
-u_core/mult_168_I36                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_93
-u_core/mult_168_I37                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_94
-u_core/mult_168_I38                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_95
-u_core/mult_168_I39                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_96
-u_core/mult_168_I4                   7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_61
-u_core/mult_168_I40                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_97
-u_core/mult_168_I41                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_98
-u_core/mult_168_I42                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_99
-u_core/mult_168_I43                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_100
-u_core/mult_168_I44                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_101
-u_core/mult_168_I45                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_102
-u_core/mult_168_I46                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_103
-u_core/mult_168_I47                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_104
-u_core/mult_168_I48                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_105
-u_core/mult_168_I49                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_106
-u_core/mult_168_I5                   7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_62
-u_core/mult_168_I50                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_107
-u_core/mult_168_I51                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_108
-u_core/mult_168_I52                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_109
-u_core/mult_168_I53                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_110
-u_core/mult_168_I54                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_111
-u_core/mult_168_I55                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_112
-u_core/mult_168_I56                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_113
-u_core/mult_168_I57                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_114
-u_core/mult_168_I58                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_115
-u_core/mult_168_I59                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_116
-u_core/mult_168_I6                   7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_63
-u_core/mult_168_I60                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_117
-u_core/mult_168_I61                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_118
-u_core/mult_168_I62                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_119
-u_core/mult_168_I63                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_120
-u_core/mult_168_I64                  7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_121
-u_core/mult_168_I7                   7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_64
-u_core/mult_168_I8                   7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_65
-u_core/mult_168_I9                   7074.8020      0.7    7074.8020      0.0000  0.0000  fa_core_DW_mult_tc_66
-u_core/mult_310                      3196.5220      0.3    3196.5220      0.0000  0.0000  fa_core_DW_mult_uns_0
-u_core/mult_312                      3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_186
-u_core/mult_312_I10                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_177
-u_core/mult_312_I11                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_176
-u_core/mult_312_I12                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_175
-u_core/mult_312_I13                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_174
-u_core/mult_312_I14                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_173
-u_core/mult_312_I15                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_172
-u_core/mult_312_I16                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_171
-u_core/mult_312_I17                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_170
-u_core/mult_312_I18                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_169
-u_core/mult_312_I19                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_168
-u_core/mult_312_I2                   3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_185
-u_core/mult_312_I20                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_167
-u_core/mult_312_I21                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_166
-u_core/mult_312_I22                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_165
-u_core/mult_312_I23                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_164
-u_core/mult_312_I24                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_163
-u_core/mult_312_I25                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_162
-u_core/mult_312_I26                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_161
-u_core/mult_312_I27                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_160
-u_core/mult_312_I28                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_159
-u_core/mult_312_I29                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_158
-u_core/mult_312_I3                   3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_184
-u_core/mult_312_I30                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_157
-u_core/mult_312_I31                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_156
-u_core/mult_312_I32                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_155
-u_core/mult_312_I33                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_154
-u_core/mult_312_I34                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_153
-u_core/mult_312_I35                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_152
-u_core/mult_312_I36                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_151
-u_core/mult_312_I37                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_150
-u_core/mult_312_I38                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_149
-u_core/mult_312_I39                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_148
-u_core/mult_312_I4                   3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_183
-u_core/mult_312_I40                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_147
-u_core/mult_312_I41                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_146
-u_core/mult_312_I42                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_145
-u_core/mult_312_I43                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_144
-u_core/mult_312_I44                  3338.5660      0.3    3338.5660      0.0000  0.0000  fa_core_DW_mult_tc_143
-u_core/mult_312_I45                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_142
-u_core/mult_312_I46                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_141
-u_core/mult_312_I47                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_140
-u_core/mult_312_I48                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_139
-u_core/mult_312_I49                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_138
-u_core/mult_312_I5                   3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_182
-u_core/mult_312_I50                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_137
-u_core/mult_312_I51                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_136
-u_core/mult_312_I52                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_135
-u_core/mult_312_I53                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_134
-u_core/mult_312_I54                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_133
-u_core/mult_312_I55                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_132
-u_core/mult_312_I56                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_131
-u_core/mult_312_I57                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_130
-u_core/mult_312_I58                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_129
-u_core/mult_312_I59                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_128
-u_core/mult_312_I6                   3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_181
-u_core/mult_312_I60                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_127
-u_core/mult_312_I61                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_126
-u_core/mult_312_I62                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_125
-u_core/mult_312_I63                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_124
-u_core/mult_312_I64                  3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_123
-u_core/mult_312_I7                   3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_180
-u_core/mult_312_I8                   3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_179
-u_core/mult_312_I9                   3339.0980      0.3    3339.0980      0.0000  0.0000  fa_core_DW_mult_tc_178
-u_core/mult_348                      1089.8020      0.1    1089.8020      0.0000  0.0000  fa_core_DW_mult_tc_191
-u_core/mult_348_I10                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_190
-u_core/mult_348_I11                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_0
-u_core/mult_348_I12                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_1
-u_core/mult_348_I13                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_2
-u_core/mult_348_I14                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_3
-u_core/mult_348_I15                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_4
-u_core/mult_348_I16                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_5
-u_core/mult_348_I17                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_6
-u_core/mult_348_I18                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_7
-u_core/mult_348_I19                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_8
-u_core/mult_348_I2                   1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_10
-u_core/mult_348_I20                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_9
-u_core/mult_348_I21                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_11
-u_core/mult_348_I22                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_12
-u_core/mult_348_I23                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_13
-u_core/mult_348_I24                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_14
-u_core/mult_348_I25                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_15
-u_core/mult_348_I26                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_16
-u_core/mult_348_I27                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_17
-u_core/mult_348_I28                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_18
-u_core/mult_348_I29                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_19
-u_core/mult_348_I3                   1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_21
-u_core/mult_348_I30                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_20
-u_core/mult_348_I31                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_22
-u_core/mult_348_I32                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_23
-u_core/mult_348_I33                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_24
-u_core/mult_348_I34                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_25
-u_core/mult_348_I35                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_26
-u_core/mult_348_I36                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_27
-u_core/mult_348_I37                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_28
-u_core/mult_348_I38                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_29
-u_core/mult_348_I39                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_30
-u_core/mult_348_I4                   1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_32
-u_core/mult_348_I40                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_31
-u_core/mult_348_I41                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_33
-u_core/mult_348_I42                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_34
-u_core/mult_348_I43                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_35
-u_core/mult_348_I44                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_36
-u_core/mult_348_I45                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_37
-u_core/mult_348_I46                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_38
-u_core/mult_348_I47                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_39
-u_core/mult_348_I48                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_40
-u_core/mult_348_I49                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_41
-u_core/mult_348_I5                   1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_43
-u_core/mult_348_I50                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_42
-u_core/mult_348_I51                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_44
-u_core/mult_348_I52                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_45
-u_core/mult_348_I53                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_46
-u_core/mult_348_I54                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_47
-u_core/mult_348_I55                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_48
-u_core/mult_348_I56                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_49
-u_core/mult_348_I57                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_50
-u_core/mult_348_I58                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_51
-u_core/mult_348_I59                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_52
-u_core/mult_348_I6                   1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_54
-u_core/mult_348_I60                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_53
-u_core/mult_348_I61                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_55
-u_core/mult_348_I62                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_56
-u_core/mult_348_I63                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_57
-u_core/mult_348_I64                  1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_122
-u_core/mult_348_I7                   1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_187
-u_core/mult_348_I8                   1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_188
-u_core/mult_348_I9                   1091.1320      0.1    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_189
-u_core/r1460                           29.7920      0.0      29.7920      0.0000  0.0000  fa_core_DW01_add_6
-u_core/r1659                           15.4280      0.0      15.4280      0.0000  0.0000  fa_core_DW01_inc_1
-u_core/sub_299                         79.5340      0.0      79.5340      0.0000  0.0000  fa_core_DW01_sub_1
-u_core/sub_330                         79.5340      0.0      79.5340      0.0000  0.0000  fa_core_DW01_sub_0
-u_core/u_exp_lut                      457.5200      0.0      53.9980     95.7600  0.0000  fa_exp_lut
-u_core/u_exp_lut/mult_75              307.7620      0.0     307.7620      0.0000  0.0000  fa_exp_lut_DW_mult_tc_0
-u_core/u_qk_dot                     77337.6384      7.6      92.5680      0.0000  0.0000  fa_qk_dot
+                                  Global cell area              Local cell area
+                                  --------------------  ------------------------------- 
+Hierarchical cell                 Absolute     Percent  Combi-       Noncombi-   Black-
+                                  Total        Total    national     national    boxes   Design
+--------------------------------  -----------  -------  -----------  ----------  ------  ---------------------------
+fa_ip_top                         467505.3756    100.0     150.8220    351.1200  0.0000  fa_ip_top
+add_104                              106.4000      0.0     106.4000      0.0000  0.0000  fa_ip_top_DW01_add_1
+add_105                              106.4000      0.0     106.4000      0.0000  0.0000  fa_ip_top_DW01_add_0
+u_buf                              87758.4531     18.8   38213.5601  48077.9030  0.0000  fa_buf_ctrl
+u_buf/add_120                        231.1540      0.0     231.1540      0.0000  0.0000  fa_buf_ctrl_DW01_add_1
+u_buf/add_138                        231.1540      0.0     231.1540      0.0000  0.0000  fa_buf_ctrl_DW01_add_0
+u_buf/add_196                         16.4920      0.0      16.4920      0.0000  0.0000  fa_buf_ctrl_DW01_inc_1
+u_buf/r1617                          950.4180      0.2     950.4180      0.0000  0.0000  fa_buf_ctrl_DW_mult_uns_0
+u_buf/r1622                           37.7720      0.0      37.7720      0.0000  0.0000  fa_buf_ctrl_DW01_inc_2
+u_core                            371830.4963     79.5   42068.4320  39959.0533  0.0000  fa_core
+u_core/add_274_S2                     81.9280      0.0      81.9280      0.0000  0.0000  fa_core_DW01_inc_2
+u_core/add_300                        63.0420      0.0      63.0420      0.0000  0.0000  fa_core_DW01_add_15
+u_core/add_304                        32.1860      0.0      32.1860      0.0000  0.0000  fa_core_DW01_add_14
+u_core/add_391                       194.7120      0.0     194.7120      0.0000  0.0000  fa_core_DW01_add_7
+u_core/add_395                       270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_82
+u_core/add_395_I10                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_81
+u_core/add_395_I11                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_19
+u_core/add_395_I12                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_20
+u_core/add_395_I13                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_21
+u_core/add_395_I14                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_22
+u_core/add_395_I15                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_23
+u_core/add_395_I16                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_24
+u_core/add_395_I17                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_25
+u_core/add_395_I18                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_26
+u_core/add_395_I19                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_27
+u_core/add_395_I2                    270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_29
+u_core/add_395_I20                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_28
+u_core/add_395_I21                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_30
+u_core/add_395_I22                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_31
+u_core/add_395_I23                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_32
+u_core/add_395_I24                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_33
+u_core/add_395_I25                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_34
+u_core/add_395_I26                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_35
+u_core/add_395_I27                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_36
+u_core/add_395_I28                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_37
+u_core/add_395_I29                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_38
+u_core/add_395_I3                    270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_40
+u_core/add_395_I30                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_39
+u_core/add_395_I31                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_41
+u_core/add_395_I32                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_42
+u_core/add_395_I33                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_43
+u_core/add_395_I34                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_44
+u_core/add_395_I35                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_45
+u_core/add_395_I36                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_46
+u_core/add_395_I37                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_47
+u_core/add_395_I38                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_48
+u_core/add_395_I39                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_49
+u_core/add_395_I4                    270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_51
+u_core/add_395_I40                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_50
+u_core/add_395_I41                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_52
+u_core/add_395_I42                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_53
+u_core/add_395_I43                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_54
+u_core/add_395_I44                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_55
+u_core/add_395_I45                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_56
+u_core/add_395_I46                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_57
+u_core/add_395_I47                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_58
+u_core/add_395_I48                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_59
+u_core/add_395_I49                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_60
+u_core/add_395_I5                    270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_62
+u_core/add_395_I50                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_61
+u_core/add_395_I51                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_63
+u_core/add_395_I52                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_64
+u_core/add_395_I53                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_65
+u_core/add_395_I54                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_66
+u_core/add_395_I55                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_67
+u_core/add_395_I56                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_68
+u_core/add_395_I57                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_69
+u_core/add_395_I58                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_70
+u_core/add_395_I59                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_71
+u_core/add_395_I6                    270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_73
+u_core/add_395_I60                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_72
+u_core/add_395_I61                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_74
+u_core/add_395_I62                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_75
+u_core/add_395_I63                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_76
+u_core/add_395_I64                   270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_77
+u_core/add_395_I7                    270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_78
+u_core/add_395_I8                    270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_79
+u_core/add_395_I9                    270.7880      0.1     270.7880      0.0000  0.0000  fa_core_DW01_add_80
+u_core/add_452                        63.3080      0.0      63.3080      0.0000  0.0000  fa_core_DW01_add_0
+u_core/mult_346                     3196.5220      0.7    3196.5220      0.0000  0.0000  fa_core_DW_mult_uns_0
+u_core/mult_355                     4989.8940      1.1    4989.8940      0.0000  0.0000  fa_core_DW_mult_tc_15
+u_core/mult_355_I2                  4988.8300      1.1    4988.8300      0.0000  0.0000  fa_core_DW_mult_tc_8
+u_core/mult_355_I3                  4990.4260      1.1    4990.4260      0.0000  0.0000  fa_core_DW_mult_tc_9
+u_core/mult_355_I4                  4989.8940      1.1    4989.8940      0.0000  0.0000  fa_core_DW_mult_tc_10
+u_core/mult_355_I5                  4988.8300      1.1    4988.8300      0.0000  0.0000  fa_core_DW_mult_tc_11
+u_core/mult_355_I6                  4989.3620      1.1    4989.3620      0.0000  0.0000  fa_core_DW_mult_tc_12
+u_core/mult_355_I7                  4990.4260      1.1    4990.4260      0.0000  0.0000  fa_core_DW_mult_tc_13
+u_core/mult_355_I8                  4988.2980      1.1    4988.2980      0.0000  0.0000  fa_core_DW_mult_tc_14
+u_core/mult_394                     1089.2700      0.2    1089.2700      0.0000  0.0000  fa_core_DW_mult_tc_79
+u_core/mult_394_I10                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_78
+u_core/mult_394_I11                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_16
+u_core/mult_394_I12                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_17
+u_core/mult_394_I13                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_18
+u_core/mult_394_I14                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_19
+u_core/mult_394_I15                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_20
+u_core/mult_394_I16                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_21
+u_core/mult_394_I17                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_22
+u_core/mult_394_I18                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_23
+u_core/mult_394_I19                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_24
+u_core/mult_394_I2                  1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_26
+u_core/mult_394_I20                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_25
+u_core/mult_394_I21                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_27
+u_core/mult_394_I22                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_28
+u_core/mult_394_I23                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_29
+u_core/mult_394_I24                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_30
+u_core/mult_394_I25                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_31
+u_core/mult_394_I26                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_32
+u_core/mult_394_I27                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_33
+u_core/mult_394_I28                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_34
+u_core/mult_394_I29                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_35
+u_core/mult_394_I3                  1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_37
+u_core/mult_394_I30                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_36
+u_core/mult_394_I31                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_38
+u_core/mult_394_I32                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_39
+u_core/mult_394_I33                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_40
+u_core/mult_394_I34                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_41
+u_core/mult_394_I35                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_42
+u_core/mult_394_I36                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_43
+u_core/mult_394_I37                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_44
+u_core/mult_394_I38                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_45
+u_core/mult_394_I39                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_46
+u_core/mult_394_I4                  1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_48
+u_core/mult_394_I40                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_47
+u_core/mult_394_I41                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_49
+u_core/mult_394_I42                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_50
+u_core/mult_394_I43                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_51
+u_core/mult_394_I44                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_52
+u_core/mult_394_I45                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_53
+u_core/mult_394_I46                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_54
+u_core/mult_394_I47                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_55
+u_core/mult_394_I48                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_56
+u_core/mult_394_I49                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_57
+u_core/mult_394_I5                  1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_59
+u_core/mult_394_I50                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_58
+u_core/mult_394_I51                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_60
+u_core/mult_394_I52                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_61
+u_core/mult_394_I53                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_62
+u_core/mult_394_I54                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_63
+u_core/mult_394_I55                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_64
+u_core/mult_394_I56                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_65
+u_core/mult_394_I57                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_66
+u_core/mult_394_I58                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_67
+u_core/mult_394_I59                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_68
+u_core/mult_394_I6                  1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_70
+u_core/mult_394_I60                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_69
+u_core/mult_394_I61                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_71
+u_core/mult_394_I62                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_72
+u_core/mult_394_I63                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_73
+u_core/mult_394_I64                 1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_74
+u_core/mult_394_I7                  1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_75
+u_core/mult_394_I8                  1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_76
+u_core/mult_394_I9                  1091.1320      0.2    1091.1320      0.0000  0.0000  fa_core_DW_mult_tc_77
+u_core/mult_431                     7050.3300      1.5    7050.3300      0.0000  0.0000  fa_core_DW_mult_tc_6
+u_core/mult_431_I2                  7131.4600      1.5    7131.4600      0.0000  0.0000  fa_core_DW_mult_tc_7
+u_core/mult_431_I3                  7100.0720      1.5    7100.0720      0.0000  0.0000  fa_core_DW_mult_tc_5
+u_core/mult_431_I4                  7108.8500      1.5    7108.8500      0.0000  0.0000  fa_core_DW_mult_tc_4
+u_core/mult_431_I5                  7072.4080      1.5    7072.4080      0.0000  0.0000  fa_core_DW_mult_tc_3
+u_core/mult_431_I6                  7083.8460      1.5    7083.8460      0.0000  0.0000  fa_core_DW_mult_tc_2
+u_core/mult_431_I7                  7097.6780      1.5    7097.6780      0.0000  0.0000  fa_core_DW_mult_tc_1
+u_core/mult_431_I8                  7048.2020      1.5    7048.2020      0.0000  0.0000  fa_core_DW_mult_tc_0
+u_core/r5250                          29.7920      0.0      29.7920      0.0000  0.0000  fa_core_DW01_add_18
+u_core/r5264                          15.4280      0.0      15.4280      0.0000  0.0000  fa_core_DW01_inc_3
+u_core/sub_334                        79.5340      0.0      79.5340      0.0000  0.0000  fa_core_DW01_sub_1
+u_core/sub_376                        79.5340      0.0      79.5340      0.0000  0.0000  fa_core_DW01_sub_0
+u_core/u_exp_lut                     457.5200      0.1      53.9980     95.7600  0.0000  fa_exp_lut
+u_core/u_exp_lut/mult_75             307.7620      0.1     307.7620      0.0000  0.0000  fa_exp_lut_DW_mult_tc_0
+u_core/u_qk_dot                    77337.6384     16.5      92.5680      0.0000  0.0000  fa_qk_dot
 u_core/u_qk_dot/add_0_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_0
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_0
 u_core/u_qk_dot/add_10_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_15
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_15
 u_core/u_qk_dot/add_11_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_10
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_10
 u_core/u_qk_dot/add_12_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_12
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_12
 u_core/u_qk_dot/add_13_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_42
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_42
 u_core/u_qk_dot/add_14_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_35
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_35
 u_core/u_qk_dot/add_15_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_13
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_13
 u_core/u_qk_dot/add_16_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_39
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_39
 u_core/u_qk_dot/add_17_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_36
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_36
 u_core/u_qk_dot/add_18_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_43
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_43
 u_core/u_qk_dot/add_19_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_16
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_16
 u_core/u_qk_dot/add_1_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_1
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_1
 u_core/u_qk_dot/add_20_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_32
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_32
 u_core/u_qk_dot/add_21_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_29
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_29
 u_core/u_qk_dot/add_22_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_17
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_17
 u_core/u_qk_dot/add_23_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_26
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_26
 u_core/u_qk_dot/add_24_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_46
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_46
 u_core/u_qk_dot/add_25_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_50
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_50
 u_core/u_qk_dot/add_26_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_53
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_53
 u_core/u_qk_dot/add_27_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_7
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_7
 u_core/u_qk_dot/add_28_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_6
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_6
 u_core/u_qk_dot/add_29_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_25
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_25
 u_core/u_qk_dot/add_2_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_2
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_2
 u_core/u_qk_dot/add_30_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_24
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_24
 u_core/u_qk_dot/add_31_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_14
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_14
 u_core/u_qk_dot/add_32_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_28
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_28
 u_core/u_qk_dot/add_33_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_23
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_23
 u_core/u_qk_dot/add_34_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_47
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_47
 u_core/u_qk_dot/add_35_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_51
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_51
 u_core/u_qk_dot/add_36_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_27
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_27
 u_core/u_qk_dot/add_37_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_40
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_40
 u_core/u_qk_dot/add_38_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_18
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_18
 u_core/u_qk_dot/add_39_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_34
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_34
 u_core/u_qk_dot/add_3_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_4
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_4
 u_core/u_qk_dot/add_40_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_33
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_33
 u_core/u_qk_dot/add_41_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_54
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_54
 u_core/u_qk_dot/add_42_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_19
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_19
 u_core/u_qk_dot/add_43_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_31
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_31
 u_core/u_qk_dot/add_44_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_37
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_37
 u_core/u_qk_dot/add_45_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_22
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_22
 u_core/u_qk_dot/add_46_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_30
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_30
 u_core/u_qk_dot/add_47_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_21
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_21
 u_core/u_qk_dot/add_48_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_55
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_55
 u_core/u_qk_dot/add_49_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_52
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_52
 u_core/u_qk_dot/add_4_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_11
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_11
 u_core/u_qk_dot/add_50_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_48
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_48
 u_core/u_qk_dot/add_51_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_44
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_44
 u_core/u_qk_dot/add_52_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_45
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_45
 u_core/u_qk_dot/add_53_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_38
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_38
 u_core/u_qk_dot/add_54_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_41
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_41
 u_core/u_qk_dot/add_55_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_20
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_20
 u_core/u_qk_dot/add_56_root_add_27_I64
-                                      164.3880      0.0     164.3880      0.0000  0.0000  fa_qk_dot_DW01_add_56
+                                     164.3880      0.0     164.3880      0.0000  0.0000  fa_qk_dot_DW01_add_56
 u_core/u_qk_dot/add_57_root_add_27_I64
-                                      160.1320      0.0     160.1320      0.0000  0.0000  fa_qk_dot_DW01_add_57
+                                     160.1320      0.0     160.1320      0.0000  0.0000  fa_qk_dot_DW01_add_57
 u_core/u_qk_dot/add_58_root_add_27_I64
-                                      155.8760      0.0     155.8760      0.0000  0.0000  fa_qk_dot_DW01_add_58
+                                     155.8760      0.0     155.8760      0.0000  0.0000  fa_qk_dot_DW01_add_58
 u_core/u_qk_dot/add_59_root_add_27_I64
-                                      151.6200      0.0     151.6200      0.0000  0.0000  fa_qk_dot_DW01_add_59
+                                     151.6200      0.0     151.6200      0.0000  0.0000  fa_qk_dot_DW01_add_59
 u_core/u_qk_dot/add_5_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_9
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_9
 u_core/u_qk_dot/add_60_root_add_27_I64
-                                      147.3640      0.0     147.3640      0.0000  0.0000  fa_qk_dot_DW01_add_60
+                                     147.3640      0.0     147.3640      0.0000  0.0000  fa_qk_dot_DW01_add_60
 u_core/u_qk_dot/add_61_root_add_27_I64
-                                      143.1080      0.0     143.1080      0.0000  0.0000  fa_qk_dot_DW01_add_61
+                                     143.1080      0.0     143.1080      0.0000  0.0000  fa_qk_dot_DW01_add_61
 u_core/u_qk_dot/add_62_root_add_27_I64
-                                      138.8520      0.0     138.8520      0.0000  0.0000  fa_qk_dot_DW01_add_62
+                                     138.8520      0.0     138.8520      0.0000  0.0000  fa_qk_dot_DW01_add_62
 u_core/u_qk_dot/add_6_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_3
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_3
 u_core/u_qk_dot/add_7_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_8
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_8
 u_core/u_qk_dot/add_8_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_5
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_5
 u_core/u_qk_dot/add_9_root_add_0_root_add_27_I64
-                                      168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_49
-u_core/u_qk_dot/mult_27              1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_64
-u_core/u_qk_dot/mult_27_I10          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_55
-u_core/u_qk_dot/mult_27_I11          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_54
-u_core/u_qk_dot/mult_27_I12          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_53
-u_core/u_qk_dot/mult_27_I13          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_52
-u_core/u_qk_dot/mult_27_I14          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_51
-u_core/u_qk_dot/mult_27_I15          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_50
-u_core/u_qk_dot/mult_27_I16          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_49
-u_core/u_qk_dot/mult_27_I17          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_48
-u_core/u_qk_dot/mult_27_I18          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_47
-u_core/u_qk_dot/mult_27_I19          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_46
-u_core/u_qk_dot/mult_27_I2           1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_63
-u_core/u_qk_dot/mult_27_I20          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_45
-u_core/u_qk_dot/mult_27_I21          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_44
-u_core/u_qk_dot/mult_27_I22          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_43
-u_core/u_qk_dot/mult_27_I23          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_42
-u_core/u_qk_dot/mult_27_I24          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_41
-u_core/u_qk_dot/mult_27_I25          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_40
-u_core/u_qk_dot/mult_27_I26          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_39
-u_core/u_qk_dot/mult_27_I27          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_38
-u_core/u_qk_dot/mult_27_I28          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_37
-u_core/u_qk_dot/mult_27_I29          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_36
-u_core/u_qk_dot/mult_27_I3           1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_62
-u_core/u_qk_dot/mult_27_I30          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_35
-u_core/u_qk_dot/mult_27_I31          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_34
-u_core/u_qk_dot/mult_27_I32          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_33
-u_core/u_qk_dot/mult_27_I33          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_32
-u_core/u_qk_dot/mult_27_I34          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_31
-u_core/u_qk_dot/mult_27_I35          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_30
-u_core/u_qk_dot/mult_27_I36          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_29
-u_core/u_qk_dot/mult_27_I37          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_28
-u_core/u_qk_dot/mult_27_I38          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_27
-u_core/u_qk_dot/mult_27_I39          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_26
-u_core/u_qk_dot/mult_27_I4           1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_61
-u_core/u_qk_dot/mult_27_I40          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_25
-u_core/u_qk_dot/mult_27_I41          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_24
-u_core/u_qk_dot/mult_27_I42          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_23
-u_core/u_qk_dot/mult_27_I43          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_22
-u_core/u_qk_dot/mult_27_I44          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_21
-u_core/u_qk_dot/mult_27_I45          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_20
-u_core/u_qk_dot/mult_27_I46          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_19
-u_core/u_qk_dot/mult_27_I47          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_18
-u_core/u_qk_dot/mult_27_I48          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_17
-u_core/u_qk_dot/mult_27_I49          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_16
-u_core/u_qk_dot/mult_27_I5           1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_60
-u_core/u_qk_dot/mult_27_I50          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_15
-u_core/u_qk_dot/mult_27_I51          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_14
-u_core/u_qk_dot/mult_27_I52          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_13
-u_core/u_qk_dot/mult_27_I53          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_12
-u_core/u_qk_dot/mult_27_I54          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_11
-u_core/u_qk_dot/mult_27_I55          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_10
-u_core/u_qk_dot/mult_27_I56          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_9
-u_core/u_qk_dot/mult_27_I57          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_8
-u_core/u_qk_dot/mult_27_I58          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_7
-u_core/u_qk_dot/mult_27_I59          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_6
-u_core/u_qk_dot/mult_27_I6           1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_59
-u_core/u_qk_dot/mult_27_I60          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_5
-u_core/u_qk_dot/mult_27_I61          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_4
-u_core/u_qk_dot/mult_27_I62          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_3
-u_core/u_qk_dot/mult_27_I63          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_2
-u_core/u_qk_dot/mult_27_I64          1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_1
-u_core/u_qk_dot/mult_27_I7           1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_58
-u_core/u_qk_dot/mult_27_I8           1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_57
-u_core/u_qk_dot/mult_27_I9           1005.4800      0.1    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_56
-u_core/u_qk_dot/mult_40              2388.9460      0.2    2388.9460      0.0000  0.0000  fa_qk_dot_DW_mult_tc_0
-u_core/u_recip                      23786.2520      2.3    1839.6560    565.5160  0.0000  fa_reciprocal
-u_core/u_recip/div_69               12032.2439      1.2    3238.0180      0.0000  0.0000  fa_reciprocal_DW_div_uns_1
+                                     168.6440      0.0     168.6440      0.0000  0.0000  fa_qk_dot_DW01_add_49
+u_core/u_qk_dot/mult_27             1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_64
+u_core/u_qk_dot/mult_27_I10         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_55
+u_core/u_qk_dot/mult_27_I11         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_54
+u_core/u_qk_dot/mult_27_I12         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_53
+u_core/u_qk_dot/mult_27_I13         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_52
+u_core/u_qk_dot/mult_27_I14         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_51
+u_core/u_qk_dot/mult_27_I15         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_50
+u_core/u_qk_dot/mult_27_I16         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_49
+u_core/u_qk_dot/mult_27_I17         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_48
+u_core/u_qk_dot/mult_27_I18         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_47
+u_core/u_qk_dot/mult_27_I19         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_46
+u_core/u_qk_dot/mult_27_I2          1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_63
+u_core/u_qk_dot/mult_27_I20         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_45
+u_core/u_qk_dot/mult_27_I21         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_44
+u_core/u_qk_dot/mult_27_I22         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_43
+u_core/u_qk_dot/mult_27_I23         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_42
+u_core/u_qk_dot/mult_27_I24         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_41
+u_core/u_qk_dot/mult_27_I25         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_40
+u_core/u_qk_dot/mult_27_I26         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_39
+u_core/u_qk_dot/mult_27_I27         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_38
+u_core/u_qk_dot/mult_27_I28         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_37
+u_core/u_qk_dot/mult_27_I29         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_36
+u_core/u_qk_dot/mult_27_I3          1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_62
+u_core/u_qk_dot/mult_27_I30         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_35
+u_core/u_qk_dot/mult_27_I31         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_34
+u_core/u_qk_dot/mult_27_I32         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_33
+u_core/u_qk_dot/mult_27_I33         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_32
+u_core/u_qk_dot/mult_27_I34         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_31
+u_core/u_qk_dot/mult_27_I35         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_30
+u_core/u_qk_dot/mult_27_I36         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_29
+u_core/u_qk_dot/mult_27_I37         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_28
+u_core/u_qk_dot/mult_27_I38         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_27
+u_core/u_qk_dot/mult_27_I39         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_26
+u_core/u_qk_dot/mult_27_I4          1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_61
+u_core/u_qk_dot/mult_27_I40         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_25
+u_core/u_qk_dot/mult_27_I41         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_24
+u_core/u_qk_dot/mult_27_I42         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_23
+u_core/u_qk_dot/mult_27_I43         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_22
+u_core/u_qk_dot/mult_27_I44         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_21
+u_core/u_qk_dot/mult_27_I45         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_20
+u_core/u_qk_dot/mult_27_I46         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_19
+u_core/u_qk_dot/mult_27_I47         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_18
+u_core/u_qk_dot/mult_27_I48         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_17
+u_core/u_qk_dot/mult_27_I49         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_16
+u_core/u_qk_dot/mult_27_I5          1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_60
+u_core/u_qk_dot/mult_27_I50         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_15
+u_core/u_qk_dot/mult_27_I51         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_14
+u_core/u_qk_dot/mult_27_I52         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_13
+u_core/u_qk_dot/mult_27_I53         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_12
+u_core/u_qk_dot/mult_27_I54         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_11
+u_core/u_qk_dot/mult_27_I55         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_10
+u_core/u_qk_dot/mult_27_I56         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_9
+u_core/u_qk_dot/mult_27_I57         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_8
+u_core/u_qk_dot/mult_27_I58         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_7
+u_core/u_qk_dot/mult_27_I59         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_6
+u_core/u_qk_dot/mult_27_I6          1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_59
+u_core/u_qk_dot/mult_27_I60         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_5
+u_core/u_qk_dot/mult_27_I61         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_4
+u_core/u_qk_dot/mult_27_I62         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_3
+u_core/u_qk_dot/mult_27_I63         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_2
+u_core/u_qk_dot/mult_27_I64         1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_1
+u_core/u_qk_dot/mult_27_I7          1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_58
+u_core/u_qk_dot/mult_27_I8          1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_57
+u_core/u_qk_dot/mult_27_I9          1005.4800      0.2    1005.4800      0.0000  0.0000  fa_qk_dot_DW_mult_tc_56
+u_core/u_qk_dot/mult_40             2388.9460      0.5    2388.9460      0.0000  0.0000  fa_qk_dot_DW_mult_tc_0
+u_core/u_recip                     24402.0420      5.2    1933.5540    563.9200  0.0000  fa_reciprocal
+u_core/u_recip/div_69              12548.2839      2.7    3511.7320      0.0000  0.0000  fa_reciprocal_DW_div_uns_1
 u_core/u_recip/div_69/u_div/u_add_B3
-                                      119.9660      0.0     119.9660      0.0000  0.0000  fa_reciprocal_DW01_add_29
+                                     130.6060      0.0     130.6060      0.0000  0.0000  fa_reciprocal_DW01_add_29
 u_core/u_recip/div_69/u_div/u_add_B5
-                                      122.3600      0.0     122.3600      0.0000  0.0000  fa_reciprocal_DW01_add_30
+                                     132.4680      0.0     132.4680      0.0000  0.0000  fa_reciprocal_DW01_add_30
 u_core/u_recip/div_69/u_div/u_add_B6
-                                      122.0940      0.0     122.0940      0.0000  0.0000  fa_reciprocal_DW01_add_31
+                                     122.6260      0.0     122.6260      0.0000  0.0000  fa_reciprocal_DW01_add_31
 u_core/u_recip/div_69/u_div/u_add_B7
-                                      140.1820      0.0     140.1820      0.0000  0.0000  fa_reciprocal_DW01_sub_1
+                                     156.1420      0.0     156.1420      0.0000  0.0000  fa_reciprocal_DW01_sub_1
 u_core/u_recip/div_69/u_div/u_add_PartRem_0_1
-                                       60.1160      0.0      60.1160      0.0000  0.0000  fa_reciprocal_DW01_add_102
+                                      60.6480      0.0      60.6480      0.0000  0.0000  fa_reciprocal_DW01_add_102
 u_core/u_recip/div_69/u_div/u_add_PartRem_0_2
-                                       63.8400      0.0      63.8400      0.0000  0.0000  fa_reciprocal_DW01_add_103
+                                      66.2340      0.0      66.2340      0.0000  0.0000  fa_reciprocal_DW01_add_103
 u_core/u_recip/div_69/u_div/u_add_PartRem_0_3
-                                       63.3080      0.0      63.3080      0.0000  0.0000  fa_reciprocal_DW01_add_104
+                                      65.4360      0.0      65.4360      0.0000  0.0000  fa_reciprocal_DW01_add_104
 u_core/u_recip/div_69/u_div/u_add_PartRem_0_4
-                                       67.8300      0.0      67.8300      0.0000  0.0000  fa_reciprocal_DW01_add_105
+                                      71.2880      0.0      71.2880      0.0000  0.0000  fa_reciprocal_DW01_add_105
 u_core/u_recip/div_69/u_div/u_add_PartRem_0_5
-                                       67.8300      0.0      67.8300      0.0000  0.0000  fa_reciprocal_DW01_add_106
+                                      67.5640      0.0      67.5640      0.0000  0.0000  fa_reciprocal_DW01_add_106
 u_core/u_recip/div_69/u_div/u_add_PartRem_0_6
-                                       67.5640      0.0      67.5640      0.0000  0.0000  fa_reciprocal_DW01_add_107
+                                      67.2980      0.0      67.2980      0.0000  0.0000  fa_reciprocal_DW01_add_107
 u_core/u_recip/div_69/u_div/u_add_PartRem_0_7
-                                       69.4260      0.0      69.4260      0.0000  0.0000  fa_reciprocal_DW01_add_108
+                                      69.4260      0.0      69.4260      0.0000  0.0000  fa_reciprocal_DW01_add_108
 u_core/u_recip/div_69/u_div/u_add_PartRem_10_1
-                                       14.3640      0.0      14.3640      0.0000  0.0000  fa_reciprocal_DW01_add_32
+                                      13.3000      0.0      13.3000      0.0000  0.0000  fa_reciprocal_DW01_add_32
 u_core/u_recip/div_69/u_div/u_add_PartRem_10_2
-                                       10.6400      0.0      10.6400      0.0000  0.0000  fa_reciprocal_DW01_add_33
+                                      10.1080      0.0      10.1080      0.0000  0.0000  fa_reciprocal_DW01_add_33
 u_core/u_recip/div_69/u_div/u_add_PartRem_10_3
-                                       16.4920      0.0      16.4920      0.0000  0.0000  fa_reciprocal_DW01_add_34
+                                      17.2900      0.0      17.2900      0.0000  0.0000  fa_reciprocal_DW01_add_34
 u_core/u_recip/div_69/u_div/u_add_PartRem_10_4
-                                        7.1820      0.0       7.1820      0.0000  0.0000  fa_reciprocal_DW01_add_35
+                                       7.1820      0.0       7.1820      0.0000  0.0000  fa_reciprocal_DW01_add_35
 u_core/u_recip/div_69/u_div/u_add_PartRem_10_5
-                                       21.2800      0.0      21.2800      0.0000  0.0000  fa_reciprocal_DW01_add_36
+                                      19.9500      0.0      19.9500      0.0000  0.0000  fa_reciprocal_DW01_add_36
 u_core/u_recip/div_69/u_div/u_add_PartRem_10_6
-                                       16.4920      0.0      16.4920      0.0000  0.0000  fa_reciprocal_DW01_add_37
+                                      14.8960      0.0      14.8960      0.0000  0.0000  fa_reciprocal_DW01_add_37
 u_core/u_recip/div_69/u_div/u_add_PartRem_10_7
-                                       17.8220      0.0      17.8220      0.0000  0.0000  fa_reciprocal_DW01_add_38
+                                      19.6840      0.0      19.6840      0.0000  0.0000  fa_reciprocal_DW01_add_38
 u_core/u_recip/div_69/u_div/u_add_PartRem_1_1
-                                      180.0820      0.0     180.0820      0.0000  0.0000  fa_reciprocal_DW01_add_95
+                                     169.4420      0.0     169.4420      0.0000  0.0000  fa_reciprocal_DW01_add_95
 u_core/u_recip/div_69/u_div/u_add_PartRem_1_2
-                                      174.2300      0.0     174.2300      0.0000  0.0000  fa_reciprocal_DW01_add_96
+                                     184.6040      0.0     184.6040      0.0000  0.0000  fa_reciprocal_DW01_add_96
 u_core/u_recip/div_69/u_div/u_add_PartRem_1_3
-                                      208.5440      0.0     208.5440      0.0000  0.0000  fa_reciprocal_DW01_add_97
+                                     196.0420      0.0     196.0420      0.0000  0.0000  fa_reciprocal_DW01_add_97
 u_core/u_recip/div_69/u_div/u_add_PartRem_1_4
-                                      171.8360      0.0     171.8360      0.0000  0.0000  fa_reciprocal_DW01_add_98
+                                     179.0180      0.0     179.0180      0.0000  0.0000  fa_reciprocal_DW01_add_98
 u_core/u_recip/div_69/u_div/u_add_PartRem_1_5
-                                      212.0020      0.0     212.0020      0.0000  0.0000  fa_reciprocal_DW01_add_99
+                                     205.0860      0.0     205.0860      0.0000  0.0000  fa_reciprocal_DW01_add_99
 u_core/u_recip/div_69/u_div/u_add_PartRem_1_6
-                                      208.8100      0.0     208.8100      0.0000  0.0000  fa_reciprocal_DW01_add_100
+                                     216.2580      0.0     216.2580      0.0000  0.0000  fa_reciprocal_DW01_add_100
 u_core/u_recip/div_69/u_div/u_add_PartRem_1_7
-                                      236.7400      0.0     236.7400      0.0000  0.0000  fa_reciprocal_DW01_add_101
+                                     243.1240      0.1     243.1240      0.0000  0.0000  fa_reciprocal_DW01_add_101
 u_core/u_recip/div_69/u_div/u_add_PartRem_2_1
-                                      164.1220      0.0     164.1220      0.0000  0.0000  fa_reciprocal_DW01_add_88
+                                     161.1960      0.0     161.1960      0.0000  0.0000  fa_reciprocal_DW01_add_88
 u_core/u_recip/div_69/u_div/u_add_PartRem_2_2
-                                      158.5360      0.0     158.5360      0.0000  0.0000  fa_reciprocal_DW01_add_89
+                                     168.3780      0.0     168.3780      0.0000  0.0000  fa_reciprocal_DW01_add_89
 u_core/u_recip/div_69/u_div/u_add_PartRem_2_3
-                                      190.7220      0.0     190.7220      0.0000  0.0000  fa_reciprocal_DW01_add_90
+                                     180.6140      0.0     180.6140      0.0000  0.0000  fa_reciprocal_DW01_add_90
 u_core/u_recip/div_69/u_div/u_add_PartRem_2_4
-                                      157.7380      0.0     157.7380      0.0000  0.0000  fa_reciprocal_DW01_add_91
+                                     161.1960      0.0     161.1960      0.0000  0.0000  fa_reciprocal_DW01_add_91
 u_core/u_recip/div_69/u_div/u_add_PartRem_2_5
-                                      194.7120      0.0     194.7120      0.0000  0.0000  fa_reciprocal_DW01_add_92
+                                     189.3920      0.0     189.3920      0.0000  0.0000  fa_reciprocal_DW01_add_92
 u_core/u_recip/div_69/u_div/u_add_PartRem_2_6
-                                      192.3180      0.0     192.3180      0.0000  0.0000  fa_reciprocal_DW01_add_93
+                                     198.4360      0.0     198.4360      0.0000  0.0000  fa_reciprocal_DW01_add_93
 u_core/u_recip/div_69/u_div/u_add_PartRem_2_7
-                                      208.2780      0.0     208.2780      0.0000  0.0000  fa_reciprocal_DW01_add_94
+                                     213.0660      0.0     213.0660      0.0000  0.0000  fa_reciprocal_DW01_add_94
 u_core/u_recip/div_69/u_div/u_add_PartRem_3_1
-                                      152.6840      0.0     152.6840      0.0000  0.0000  fa_reciprocal_DW01_add_81
+                                     145.2360      0.0     145.2360      0.0000  0.0000  fa_reciprocal_DW01_add_81
 u_core/u_recip/div_69/u_div/u_add_PartRem_3_2
-                                      150.2900      0.0     150.2900      0.0000  0.0000  fa_reciprocal_DW01_add_82
+                                     153.2160      0.0     153.2160      0.0000  0.0000  fa_reciprocal_DW01_add_82
 u_core/u_recip/div_69/u_div/u_add_PartRem_3_3
-                                      173.9640      0.0     173.9640      0.0000  0.0000  fa_reciprocal_DW01_add_83
+                                     168.1120      0.0     168.1120      0.0000  0.0000  fa_reciprocal_DW01_add_83
 u_core/u_recip/div_69/u_div/u_add_PartRem_3_4
-                                      146.5660      0.0     146.5660      0.0000  0.0000  fa_reciprocal_DW01_add_84
+                                     159.6000      0.0     159.6000      0.0000  0.0000  fa_reciprocal_DW01_add_84
 u_core/u_recip/div_69/u_div/u_add_PartRem_3_5
-                                      179.5500      0.0     179.5500      0.0000  0.0000  fa_reciprocal_DW01_add_85
+                                     176.0920      0.0     176.0920      0.0000  0.0000  fa_reciprocal_DW01_add_85
 u_core/u_recip/div_69/u_div/u_add_PartRem_3_6
-                                      175.2940      0.0     175.2940      0.0000  0.0000  fa_reciprocal_DW01_add_86
+                                     188.8600      0.0     188.8600      0.0000  0.0000  fa_reciprocal_DW01_add_86
 u_core/u_recip/div_69/u_div/u_add_PartRem_3_7
-                                      179.5500      0.0     179.5500      0.0000  0.0000  fa_reciprocal_DW01_add_87
+                                     181.4120      0.0     181.4120      0.0000  0.0000  fa_reciprocal_DW01_add_87
 u_core/u_recip/div_69/u_div/u_add_PartRem_4_1
-                                      137.5220      0.0     137.5220      0.0000  0.0000  fa_reciprocal_DW01_add_74
+                                     133.7980      0.0     133.7980      0.0000  0.0000  fa_reciprocal_DW01_add_74
 u_core/u_recip/div_69/u_div/u_add_PartRem_4_2
-                                      133.7980      0.0     133.7980      0.0000  0.0000  fa_reciprocal_DW01_add_75
+                                     140.7140      0.0     140.7140      0.0000  0.0000  fa_reciprocal_DW01_add_75
 u_core/u_recip/div_69/u_div/u_add_PartRem_4_3
-                                      154.5460      0.0     154.5460      0.0000  0.0000  fa_reciprocal_DW01_add_76
+                                     151.6200      0.0     151.6200      0.0000  0.0000  fa_reciprocal_DW01_add_76
 u_core/u_recip/div_69/u_div/u_add_PartRem_4_4
-                                      132.7340      0.0     132.7340      0.0000  0.0000  fa_reciprocal_DW01_add_77
+                                     150.8220      0.0     150.8220      0.0000  0.0000  fa_reciprocal_DW01_add_77
 u_core/u_recip/div_69/u_div/u_add_PartRem_4_5
-                                      156.9400      0.0     156.9400      0.0000  0.0000  fa_reciprocal_DW01_add_78
+                                     156.1420      0.0     156.1420      0.0000  0.0000  fa_reciprocal_DW01_add_78
 u_core/u_recip/div_69/u_div/u_add_PartRem_4_6
-                                      154.5460      0.0     154.5460      0.0000  0.0000  fa_reciprocal_DW01_add_79
+                                     173.6980      0.0     173.6980      0.0000  0.0000  fa_reciprocal_DW01_add_79
 u_core/u_recip/div_69/u_div/u_add_PartRem_4_7
-                                      155.6100      0.0     155.6100      0.0000  0.0000  fa_reciprocal_DW01_add_80
+                                     158.0040      0.0     158.0040      0.0000  0.0000  fa_reciprocal_DW01_add_80
 u_core/u_recip/div_69/u_div/u_add_PartRem_5_1
-                                      122.3600      0.0     122.3600      0.0000  0.0000  fa_reciprocal_DW01_add_67
+                                     124.4880      0.0     124.4880      0.0000  0.0000  fa_reciprocal_DW01_add_67
 u_core/u_recip/div_69/u_div/u_add_PartRem_5_2
-                                      121.0300      0.0     121.0300      0.0000  0.0000  fa_reciprocal_DW01_add_68
+                                     136.1920      0.0     136.1920      0.0000  0.0000  fa_reciprocal_DW01_add_68
 u_core/u_recip/div_69/u_div/u_add_PartRem_5_3
-                                      133.5320      0.0     133.5320      0.0000  0.0000  fa_reciprocal_DW01_add_69
+                                     135.1280      0.0     135.1280      0.0000  0.0000  fa_reciprocal_DW01_add_69
 u_core/u_recip/div_69/u_div/u_add_PartRem_5_4
-                                      121.0300      0.0     121.0300      0.0000  0.0000  fa_reciprocal_DW01_add_70
+                                     130.8720      0.0     130.8720      0.0000  0.0000  fa_reciprocal_DW01_add_70
 u_core/u_recip/div_69/u_div/u_add_PartRem_5_5
-                                      134.8620      0.0     134.8620      0.0000  0.0000  fa_reciprocal_DW01_add_71
+                                     139.1180      0.0     139.1180      0.0000  0.0000  fa_reciprocal_DW01_add_71
 u_core/u_recip/div_69/u_div/u_add_PartRem_5_6
-                                      131.9360      0.0     131.9360      0.0000  0.0000  fa_reciprocal_DW01_add_72
+                                     153.2160      0.0     153.2160      0.0000  0.0000  fa_reciprocal_DW01_add_72
 u_core/u_recip/div_69/u_div/u_add_PartRem_5_7
-                                      132.4680      0.0     132.4680      0.0000  0.0000  fa_reciprocal_DW01_add_73
+                                     133.2660      0.0     133.2660      0.0000  0.0000  fa_reciprocal_DW01_add_73
 u_core/u_recip/div_69/u_div/u_add_PartRem_6_1
-                                      110.6560      0.0     110.6560      0.0000  0.0000  fa_reciprocal_DW01_add_60
+                                     110.3900      0.0     110.3900      0.0000  0.0000  fa_reciprocal_DW01_add_60
 u_core/u_recip/div_69/u_div/u_add_PartRem_6_2
-                                      102.6760      0.0     102.6760      0.0000  0.0000  fa_reciprocal_DW01_add_61
+                                     110.6560      0.0     110.6560      0.0000  0.0000  fa_reciprocal_DW01_add_61
 u_core/u_recip/div_69/u_div/u_add_PartRem_6_3
-                                      110.1240      0.0     110.1240      0.0000  0.0000  fa_reciprocal_DW01_add_62
+                                     109.0600      0.0     109.0600      0.0000  0.0000  fa_reciprocal_DW01_add_62
 u_core/u_recip/div_69/u_div/u_add_PartRem_6_4
-                                      100.5480      0.0     100.5480      0.0000  0.0000  fa_reciprocal_DW01_add_63
+                                     113.3160      0.0     113.3160      0.0000  0.0000  fa_reciprocal_DW01_add_63
 u_core/u_recip/div_69/u_div/u_add_PartRem_6_5
-                                      110.6560      0.0     110.6560      0.0000  0.0000  fa_reciprocal_DW01_add_64
+                                     109.5920      0.0     109.5920      0.0000  0.0000  fa_reciprocal_DW01_add_64
 u_core/u_recip/div_69/u_div/u_add_PartRem_6_6
-                                      107.1980      0.0     107.1980      0.0000  0.0000  fa_reciprocal_DW01_add_65
+                                     121.8280      0.0     121.8280      0.0000  0.0000  fa_reciprocal_DW01_add_65
 u_core/u_recip/div_69/u_div/u_add_PartRem_6_7
-                                      113.8480      0.0     113.8480      0.0000  0.0000  fa_reciprocal_DW01_add_66
+                                     114.9120      0.0     114.9120      0.0000  0.0000  fa_reciprocal_DW01_add_66
 u_core/u_recip/div_69/u_div/u_add_PartRem_7_1
-                                       84.5880      0.0      84.5880      0.0000  0.0000  fa_reciprocal_DW01_add_53
+                                      83.5240      0.0      83.5240      0.0000  0.0000  fa_reciprocal_DW01_add_53
 u_core/u_recip/div_69/u_div/u_add_PartRem_7_2
-                                       76.3420      0.0      76.3420      0.0000  0.0000  fa_reciprocal_DW01_add_54
+                                      86.9820      0.0      86.9820      0.0000  0.0000  fa_reciprocal_DW01_add_54
 u_core/u_recip/div_69/u_div/u_add_PartRem_7_3
-                                       86.1840      0.0      86.1840      0.0000  0.0000  fa_reciprocal_DW01_add_55
+                                      85.3860      0.0      85.3860      0.0000  0.0000  fa_reciprocal_DW01_add_55
 u_core/u_recip/div_69/u_div/u_add_PartRem_7_4
-                                       73.1500      0.0      73.1500      0.0000  0.0000  fa_reciprocal_DW01_add_56
+                                      81.1300      0.0      81.1300      0.0000  0.0000  fa_reciprocal_DW01_add_56
 u_core/u_recip/div_69/u_div/u_add_PartRem_7_5
-                                       87.5140      0.0      87.5140      0.0000  0.0000  fa_reciprocal_DW01_add_57
+                                      86.4500      0.0      86.4500      0.0000  0.0000  fa_reciprocal_DW01_add_57
 u_core/u_recip/div_69/u_div/u_add_PartRem_7_6
-                                       84.8540      0.0      84.8540      0.0000  0.0000  fa_reciprocal_DW01_add_58
+                                      92.8340      0.0      92.8340      0.0000  0.0000  fa_reciprocal_DW01_add_58
 u_core/u_recip/div_69/u_div/u_add_PartRem_7_7
-                                       88.3120      0.0      88.3120      0.0000  0.0000  fa_reciprocal_DW01_add_59
+                                      89.1100      0.0      89.1100      0.0000  0.0000  fa_reciprocal_DW01_add_59
 u_core/u_recip/div_69/u_div/u_add_PartRem_8_1
-                                       58.2540      0.0      58.2540      0.0000  0.0000  fa_reciprocal_DW01_add_46
+                                      57.1900      0.0      57.1900      0.0000  0.0000  fa_reciprocal_DW01_add_46
 u_core/u_recip/div_69/u_div/u_add_PartRem_8_2
-                                       53.9980      0.0      53.9980      0.0000  0.0000  fa_reciprocal_DW01_add_47
+                                      59.5840      0.0      59.5840      0.0000  0.0000  fa_reciprocal_DW01_add_47
 u_core/u_recip/div_69/u_div/u_add_PartRem_8_3
-                                       59.3180      0.0      59.3180      0.0000  0.0000  fa_reciprocal_DW01_add_48
+                                      58.7860      0.0      58.7860      0.0000  0.0000  fa_reciprocal_DW01_add_48
 u_core/u_recip/div_69/u_div/u_add_PartRem_8_4
-                                       48.9440      0.0      48.9440      0.0000  0.0000  fa_reciprocal_DW01_add_49
+                                      63.8400      0.0      63.8400      0.0000  0.0000  fa_reciprocal_DW01_add_49
 u_core/u_recip/div_69/u_div/u_add_PartRem_8_5
-                                       59.5840      0.0      59.5840      0.0000  0.0000  fa_reciprocal_DW01_add_50
+                                      57.9880      0.0      57.9880      0.0000  0.0000  fa_reciprocal_DW01_add_50
 u_core/u_recip/div_69/u_div/u_add_PartRem_8_6
-                                       55.0620      0.0      55.0620      0.0000  0.0000  fa_reciprocal_DW01_add_51
+                                      61.4460      0.0      61.4460      0.0000  0.0000  fa_reciprocal_DW01_add_51
 u_core/u_recip/div_69/u_div/u_add_PartRem_8_7
-                                       61.7120      0.0      61.7120      0.0000  0.0000  fa_reciprocal_DW01_add_52
+                                      61.9780      0.0      61.9780      0.0000  0.0000  fa_reciprocal_DW01_add_52
 u_core/u_recip/div_69/u_div/u_add_PartRem_9_1
-                                       36.9740      0.0      36.9740      0.0000  0.0000  fa_reciprocal_DW01_add_39
+                                      35.9100      0.0      35.9100      0.0000  0.0000  fa_reciprocal_DW01_add_39
 u_core/u_recip/div_69/u_div/u_add_PartRem_9_2
-                                       35.1120      0.0      35.1120      0.0000  0.0000  fa_reciprocal_DW01_add_40
+                                      36.9740      0.0      36.9740      0.0000  0.0000  fa_reciprocal_DW01_add_40
 u_core/u_recip/div_69/u_div/u_add_PartRem_9_3
-                                       36.9740      0.0      36.9740      0.0000  0.0000  fa_reciprocal_DW01_add_41
+                                      36.4420      0.0      36.4420      0.0000  0.0000  fa_reciprocal_DW01_add_41
 u_core/u_recip/div_69/u_div/u_add_PartRem_9_4
-                                       28.9940      0.0      28.9940      0.0000  0.0000  fa_reciprocal_DW01_add_42
+                                      29.2600      0.0      29.2600      0.0000  0.0000  fa_reciprocal_DW01_add_42
 u_core/u_recip/div_69/u_div/u_add_PartRem_9_5
-                                       37.2400      0.0      37.2400      0.0000  0.0000  fa_reciprocal_DW01_add_43
+                                      35.1120      0.0      35.1120      0.0000  0.0000  fa_reciprocal_DW01_add_43
 u_core/u_recip/div_69/u_div/u_add_PartRem_9_6
-                                       34.8460      0.0      34.8460      0.0000  0.0000  fa_reciprocal_DW01_add_44
+                                      36.9740      0.0      36.9740      0.0000  0.0000  fa_reciprocal_DW01_add_44
 u_core/u_recip/div_69/u_div/u_add_PartRem_9_7
-                                       42.2940      0.0      42.2940      0.0000  0.0000  fa_reciprocal_DW01_add_45
-u_core/u_recip/mult_78               2879.9820      0.3    2879.9820      0.0000  0.0000  fa_reciprocal_DW_mult_uns_1
-u_core/u_recip/mult_80               6318.5640      0.6    6318.5640      0.0000  0.0000  fa_reciprocal_DW_mult_uns_0
-u_core/u_recip/sub_79                 150.2900      0.0     150.2900      0.0000  0.0000  fa_reciprocal_DW01_sub_0
-u_csr                                3583.0201      0.4    1268.8200   2314.2001  0.0000  fa_axi_lite_slave
-u_ctrl                                693.9940      0.1     267.3300    324.5200  0.0000  fa_ctrl
-u_ctrl/add_109                         81.9280      0.0      81.9280      0.0000  0.0000  fa_ctrl_DW01_inc_1
-u_ctrl/add_171                         20.2160      0.0      20.2160      0.0000  0.0000  fa_ctrl_DW01_inc_0
-u_dma                                2924.6701      0.3    1033.9420   1709.0501  0.0000  fa_axi_master
-u_dma/r399                             20.7480      0.0      20.7480      0.0000  0.0000  fa_axi_master_DW01_inc_0
-u_dma/r400                            160.9300      0.0     160.9300      0.0000  0.0000  fa_axi_master_DW01_add_0
---------------------------------  ------------  -------  -----------  ----------  ------  ---------------------------
-Total                                                    935713.5207  87732.3863  0.0000
+                                      42.2940      0.0      42.2940      0.0000  0.0000  fa_reciprocal_DW01_add_45
+u_core/u_recip/mult_78              2881.8440      0.6    2881.8440      0.0000  0.0000  fa_reciprocal_DW_mult_uns_1
+u_core/u_recip/mult_80              6324.1500      1.4    6324.1500      0.0000  0.0000  fa_reciprocal_DW_mult_uns_0
+u_core/u_recip/sub_79                150.2900      0.0     150.2900      0.0000  0.0000  fa_reciprocal_DW01_sub_0
+u_csr                               3583.0201      0.8    1268.8200   2314.2001  0.0000  fa_axi_lite_slave
+u_ctrl                               693.9940      0.1     267.3300    324.5200  0.0000  fa_ctrl
+u_ctrl/add_109                        81.9280      0.0      81.9280      0.0000  0.0000  fa_ctrl_DW01_inc_1
+u_ctrl/add_171                        20.2160      0.0      20.2160      0.0000  0.0000  fa_ctrl_DW01_inc_0
+u_dma                               2924.6701      0.6    1033.9420   1709.0501  0.0000  fa_axi_master
+u_dma/r399                            20.7480      0.0      20.7480      0.0000  0.0000  fa_axi_master_DW01_inc_0
+u_dma/r400                           160.9300      0.0     160.9300      0.0000  0.0000  fa_axi_master_DW01_add_0
+--------------------------------  -----------  -------  -----------  ----------  ------  ---------------------------
+Total                                                   374109.8491  93395.5265  0.0000
 
 1

@@ -66,6 +66,7 @@ module fa_core
         S_NEXT_TILE,
         S_NORM_REQ,
         S_NORM_WAIT,
+        S_NORM_APPLY,
         S_WRITEBACK,
         S_DONE
     } state_t;
@@ -83,11 +84,23 @@ module fa_core
     logic signed [DATA_W-1:0] m_int_q;
     logic [63:0]              l_acc_q;
     logic signed [63:0]       o_acc_q [0:D-1];
+    logic signed [DATA_W-1:0] o_norm_q [0:D-1];
 
     // Tile state
     logic signed [DATA_W-1:0] q_row_r [0:D-1];
     logic signed [DATA_W-1:0] scores_q [0:BC-1];
     logic signed [DATA_W-1:0] m_new_q;
+
+    localparam int CORE_LANES = 8;
+    localparam int SCORE_GROUPS = BC / CORE_LANES;
+    localparam int ELEM_GROUPS = D / CORE_LANES;
+
+    logic [$clog2(SCORE_GROUPS)-1:0] max_group_q;
+    logic signed [DATA_W-1:0] max_scan_q;
+    logic signed [DATA_W-1:0] max_group_value;
+    logic [$clog2(ELEM_GROUPS)-1:0] rescale_group_q;
+    logic [$clog2(ELEM_GROUPS)-1:0] norm_group_q;
+    logic [63:0] alpha_q;
 
     // Error latch
     logic error_q;
@@ -154,25 +167,25 @@ module fa_core
     );
 
     // ============================================================
-    // O write output — combinational from o_acc / recip
+    // O write output — cached normalized row
     // ============================================================
     assign o_row_wr_en = (state_q == S_WRITEBACK) ? 1'b1 : 1'b0;
     assign o_row_addr  = i_row_q[7:0];
 
     always_comb begin
         for (int k = 0; k < D; k++) begin
-            if (l_acc_q == 0) begin
-                o_row_data[k] = '0;
-            end else begin
-                automatic logic signed [95:0] val;
-                val = o_acc_q[k] * $signed({64'b0, nr_recip});
-                val = val >>> RECIP_FRAC;
-                if (val > Q8_8_MAX)
-                    o_row_data[k] = Q8_8_MAX[DATA_W-1:0];
-                else if (val < Q8_8_MIN)
-                    o_row_data[k] = Q8_8_MIN[DATA_W-1:0];
-                else
-                    o_row_data[k] = val[DATA_W-1:0];
+            o_row_data[k] = o_norm_q[k];
+        end
+    end
+
+    // ============================================================
+    // 8-lane grouped row max
+    // ============================================================
+    always_comb begin
+        max_group_value = scores_q[max_group_q * CORE_LANES];
+        for (int lane = 1; lane < CORE_LANES; lane++) begin
+            if (scores_q[max_group_q * CORE_LANES + lane] > max_group_value) begin
+                max_group_value = scores_q[max_group_q * CORE_LANES + lane];
             end
         end
     end
@@ -186,10 +199,16 @@ module fa_core
             S_IDLE:           if (start)                  state_d = S_SETUP_Q;
             S_SETUP_Q:                                    state_d = S_COMPUTE_SCORES;
             S_COMPUTE_SCORES: if (bj_q == BC - 1)         state_d = S_FIND_MAX;
-            S_FIND_MAX:                                   state_d = S_ALPHA_REQ;
+            S_FIND_MAX: begin
+                if (max_group_q == SCORE_GROUPS - 1)       state_d = S_ALPHA_REQ;
+                else                                      state_d = S_FIND_MAX;
+            end
             S_ALPHA_REQ:                                  state_d = S_ALPHA_WAIT;
             S_ALPHA_WAIT:     if (exp_valid_out)          state_d = S_RESCALE;
-            S_RESCALE:                                    state_d = S_P_REQ;
+            S_RESCALE: begin
+                if (rescale_group_q == ELEM_GROUPS - 1)   state_d = S_P_REQ;
+                else                                      state_d = S_RESCALE;
+            end
             S_P_REQ:                                      state_d = S_P_WAIT;
             S_P_WAIT: begin
                 if (exp_valid_out) begin
@@ -204,7 +223,11 @@ module fa_core
                 else                                      state_d = S_COMPUTE_SCORES;
             end
             S_NORM_REQ:                                   state_d = S_NORM_WAIT;
-            S_NORM_WAIT:      if (nr_done)                state_d = S_WRITEBACK;
+            S_NORM_WAIT:      if (nr_done)                state_d = S_NORM_APPLY;
+            S_NORM_APPLY: begin
+                if (norm_group_q == ELEM_GROUPS - 1)      state_d = S_WRITEBACK;
+                else                                      state_d = S_NORM_APPLY;
+            end
             S_WRITEBACK:                                  state_d = S_DONE;
             S_DONE:                                       state_d = S_IDLE;
             default:                                      state_d = S_IDLE;
@@ -223,7 +246,12 @@ module fa_core
             m_int_q       <= Q8_8_MIN[DATA_W-1:0];
             l_acc_q       <= '0;
             m_new_q       <= '0;
-            cycle_count   <= '0;
+            max_group_q     <= '0;
+            max_scan_q      <= Q8_8_MIN[DATA_W-1:0];
+            rescale_group_q <= '0;
+            norm_group_q    <= '0;
+            alpha_q         <= '0;
+            cycle_count     <= '0;
             busy          <= 1'b0;
             done_o        <= 1'b0;
             error_q       <= 1'b0;
@@ -237,6 +265,7 @@ module fa_core
             v_row_addr_r  <= '0;
             for (int k = 0; k < D;  k++) q_row_r[k]  <= '0;
             for (int k = 0; k < D;  k++) o_acc_q[k]  <= '0;
+            for (int k = 0; k < D;  k++) o_norm_q[k] <= '0;
             for (int k = 0; k < BC; k++) scores_q[k] <= '0;
         end else begin
             exp_valid_in <= 1'b0;
@@ -277,19 +306,25 @@ module fa_core
                     end else begin
                         scores_q[bj_q] <= qk_score;
                     end
-                    if (bj_q == BC - 1)
-                        bj_q <= '0;
-                    else
+                    if (bj_q == BC - 1) begin
+                        bj_q        <= '0;
+                        max_group_q <= '0;
+                        max_scan_q  <= neg_large;
+                    end else begin
                         bj_q <= bj_q + 7'd1;
+                    end
                 end
 
                 S_FIND_MAX: begin
-                    automatic logic signed [DATA_W-1:0] rmax;
-                    rmax = scores_q[0];
-                    for (int j = 1; j < BC; j++) begin
-                        if (scores_q[j] > rmax) rmax = scores_q[j];
+                    automatic logic signed [DATA_W-1:0] next_scan;
+                    next_scan = (max_group_value > max_scan_q) ? max_group_value : max_scan_q;
+                    max_scan_q <= next_scan;
+                    if (max_group_q == SCORE_GROUPS - 1) begin
+                        m_new_q     <= (m_int_q > next_scan) ? m_int_q : next_scan;
+                        max_group_q <= '0;
+                    end else begin
+                        max_group_q <= max_group_q + 1'b1;
                     end
-                    m_new_q <= (m_int_q > rmax) ? m_int_q : rmax;
                 end
 
                 S_ALPHA_REQ: begin
@@ -307,20 +342,31 @@ module fa_core
                     if (exp_valid_out) begin
                         automatic logic [63:0] alpha;
                         alpha = {{47{1'b0}}, exp_y_out};
-                        l_acc_q <= (l_acc_q * alpha) >> ACC_FRAC;
-                        for (int k = 0; k < D; k++) begin
-                            o_acc_q[k] <= (o_acc_q[k] * $signed({1'b0, alpha})) >>> ACC_FRAC;
-                        end
+                        alpha_q         <= alpha;
+                        l_acc_q         <= (l_acc_q * alpha) >> ACC_FRAC;
+                        rescale_group_q <= '0;
                     end
                 end
 
                 S_RESCALE: begin
-                    m_int_q <= m_new_q;
-                    bj_q    <= '0;
-                    // Count K+V tile read bytes (first tile only here;
-                    // subsequent tiles counted in S_NEXT_TILE)
-                    if (j_tile_q == '0)
-                        rd_bytes <= rd_bytes + 32'(BC * D * 2 * 2);
+                    for (int lane = 0; lane < CORE_LANES; lane++) begin
+                        automatic int idx;
+                        idx = rescale_group_q * CORE_LANES + lane;
+                        o_acc_q[idx] <= (o_acc_q[idx] * $signed(alpha_q)) >>> ACC_FRAC;
+                    end
+
+                    if (rescale_group_q == ELEM_GROUPS - 1) begin
+                        rescale_group_q <= '0;
+                        m_int_q         <= m_new_q;
+                        bj_q            <= '0;
+                        // Count K+V tile read bytes (first tile only here;
+                        // subsequent tiles counted in S_NEXT_TILE)
+                        if (j_tile_q == '0) begin
+                            rd_bytes <= rd_bytes + 32'(BC * D * 2 * 2);
+                        end
+                    end else begin
+                        rescale_group_q <= rescale_group_q + 1'b1;
+                    end
                 end
 
                 S_P_REQ: begin
@@ -369,7 +415,36 @@ module fa_core
                 end
 
                 S_NORM_WAIT: begin
-                    // wait for nr_done
+                    if (nr_done) begin
+                        norm_group_q <= '0;
+                    end
+                end
+
+                S_NORM_APPLY: begin
+                    for (int lane = 0; lane < CORE_LANES; lane++) begin
+                        automatic int idx;
+                        automatic logic signed [95:0] val;
+                        idx = norm_group_q * CORE_LANES + lane;
+                        if (l_acc_q == 0) begin
+                            o_norm_q[idx] <= '0;
+                        end else begin
+                            val = o_acc_q[idx] * $signed({64'b0, nr_recip});
+                            val = val >>> RECIP_FRAC;
+                            if (val > Q8_8_MAX) begin
+                                o_norm_q[idx] <= Q8_8_MAX[DATA_W-1:0];
+                            end else if (val < Q8_8_MIN) begin
+                                o_norm_q[idx] <= Q8_8_MIN[DATA_W-1:0];
+                            end else begin
+                                o_norm_q[idx] <= val[DATA_W-1:0];
+                            end
+                        end
+                    end
+
+                    if (norm_group_q == ELEM_GROUPS - 1) begin
+                        norm_group_q <= '0;
+                    end else begin
+                        norm_group_q <= norm_group_q + 1'b1;
+                    end
                 end
 
                 S_WRITEBACK: begin
