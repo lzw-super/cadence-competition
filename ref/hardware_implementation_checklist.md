@@ -273,21 +273,22 @@ AXI DMA test: 55 PASS, 0 FAIL
 
 ### 6.1 综合慢原因
 
-更新：2026-06-01 两轮保守时序优化后，`fa_core` 已将 row max、alpha rescale 和 normalize 从 64 路单拍组合改为 8-lane 分组多拍执行；normalize 乘法进一步拆为乘法/移位两拍流水线；reciprocal 初始化拆为归一化/除法两拍。VCS 回归保持通过，6 类 IP 向量 cycle 均为 `242,054`，仍低于 `<300,000`。DC/Nangate45 `SYN_SMALL_KV` 预综合第一轮结果如下，第二轮综合正在进行：
+更新：2026-06-01 两轮保守时序优化后，`fa_core` 已将 row max、alpha rescale 和 normalize 从 64 路单拍组合改为 8-lane 分组多拍执行；normalize 乘法进一步拆为乘法/移位两拍流水线；reciprocal 初始化拆为归一化/除法两拍。VCS 回归保持通过，6 类 IP 向量 cycle 均为 `242,054`，仍低于 `<300,000`。DC/Nangate45 `SYN_SMALL_KV` 两轮综合结果如下：
 
-| 指标 | 优化前 | 优化后 | 结论 |
-| --- | ---: | ---: | --- |
-| Levels of Logic | 483 | 221 | 改善 |
-| Setup WNS | -13.34 ns | 0.00 ns | 改善，DC 报告为 MET |
-| Cell Area | 1,023,445.907 | 467,505.376 | 降低 |
-| Compile Wall Time | 4,906.76 s | 3,329.63 s | 降低 |
+| 指标 | 优化前 | 第一轮 | 第二轮 | 结论 |
+| --- | ---: | ---: | ---: | --- |
+| Levels of Logic | 483 | 221 | 209 | 持续改善 |
+| Setup WNS | -13.34 ns | 0.00 ns | 0.00 ns | MET |
+| Normalize 路径最紧 slack | — | 0.00 ns | 0.01 ns | 流水线化后有余量 |
+| Cell Area | 1,023,445.907 | 467,505.376 | 470,278.160 | +0.6%（流水线寄存器开销） |
+| Compile Wall Time | 4,906.76 s | 3,329.63 s | 3,309.46 s | 稳定 |
 
 剩余需要关注的综合风险：
 
 | 原因 | 当前证据 | 后续处理方向 |
 | --- | --- | --- |
-| normalize 乘法已流水线化 | 第二轮将 S_NORM_APPLY 拆为乘法+移位两拍，96-bit 乘法不再与饱和逻辑同拍 | 待 DC 综合确认 slack 改善 |
-| reciprocal 初始化已拆分 | 第二轮将归一化+除法拆为两拍，DW_divider 输入经寄存器 | 待 DC 综合确认 slack 改善 |
+| reciprocal DW_divider 仍是 #1 最紧路径 | `tmp_q_reg → x_q_reg`，slack 0.00 ns | 可进一步拆 DW_divider 为多拍或用 LUT 替代 |
+| normalize 乘法路径已有余量 | `norm_group_q → norm_mul_q`，slack 0.01 ns | 当前可接受 |
 | PV accumulate 仍保留 64 路单拍累加 | area report 中 `u_core` 仍有大量 `DW_mult_tc` / `DW01_add` | 下一轮可将 `S_P_WAIT` 也改为分组多拍或复用乘法器 |
 | K/V resident buffer 不适合 full 配置寄存器综合 | `SYN_SMALL_KV` 下已降规模；full 配置会放大到 K/V 各 262,144 bit | SRAM/memory macro 化，或改 tile/ping-pong buffer |
 | `fa_axi_master` 存在 latch warning | DC elaboration 报 `fa_axi_master.sv:100` always_ff block contains latch | 单独修复 AXI master 默认赋值/寄存器保持逻辑 |
