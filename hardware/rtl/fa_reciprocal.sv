@@ -14,7 +14,8 @@
 //        x = (x * correction) >> ACC_FRAC
 //   4. return (Q8_8_SCALE * x) >> (8 + shift)
 //
-// Multi-cycle: takes NR_ITERATIONS+2 cycles after start.
+// Multi-cycle: takes NR_ITERATIONS+3 cycles after start (init split into
+// normalize + divide to break the DW_divider critical path).
 
 `timescale 1ns/1ps
 
@@ -35,10 +36,12 @@ module fa_reciprocal
     logic [63:0] x_q;
     logic [2:0]  iter_q;
     logic        busy_q;
+    logic        init_q;   // 1 = next cycle computes x0 from tmp_q
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             busy_q    <= 1'b0;
+            init_q    <= 1'b0;
             done      <= 1'b0;
             recip_out <= '0;
             tmp_q     <= '0;
@@ -49,13 +52,14 @@ module fa_reciprocal
             done <= 1'b0;
 
             if (start && !busy_q) begin
-                // Step 1: normalize l_acc
+                // Step 1: normalize l_acc only (pipeline break before divider)
                 busy_q  <= 1'b1;
                 iter_q  <= '0;
                 if (l_acc_in == 0) begin
                     recip_out <= '0;
                     busy_q    <= 1'b0;
                     done      <= 1'b1;
+                    init_q    <= 1'b0;
                 end else begin
                     automatic logic [63:0] t = l_acc_in;
                     automatic logic [5:0]  s = '0;
@@ -65,9 +69,12 @@ module fa_reciprocal
                     end
                     tmp_q   <= (t == 0) ? 64'd1 : t;
                     shift_q <= s;
-                    // x0 = (ACC_SCALE * ACC_SCALE) / tmp
-                    x_q <= (ACC_SCALE * ACC_SCALE) / ((t == 0) ? 64'd1 : t);
+                    init_q  <= 1'b1;
                 end
+            end else if (init_q) begin
+                // Step 2: compute x0 from normalized tmp (breaks DW_divider path)
+                x_q    <= (ACC_SCALE * ACC_SCALE) / tmp_q;
+                init_q <= 1'b0;
             end else if (busy_q) begin
                 if (iter_q < NR_ITERATIONS) begin
                     // product   = (tmp * x) >> ACC_FRAC
