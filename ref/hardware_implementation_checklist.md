@@ -19,7 +19,7 @@
 - `部分实现`：baseline 主路径可用，但接口、覆盖、脚本或 directed test 仍有缺口。
 - `未实现`：当前仓库尚无对应实现或报告。
 
-当前结论：硬件已从 legacy SRAM-like core 推进到赛题 baseline 所需的集成 IP 形态，包含 AXI4-Lite CSR、AXI4 Master DMA、buffer controller、orchestration FSM、single-row FlashAttention core 和 `fa_ip_top`。当前 VCS 回归已覆盖 AXI4-Lite、DMA read/write、IRQ/W1C/back-to-back 和六类端到端向量，统一 `make regression` 为 10/10 PASS；两轮保守时序优化后六类 case 均为 `CYCLES=242,054`、`MaxAE<=1 LSB`，满足 `<300,000 cycles` 与精度阈值。本地 DC + Nangate45 / FreePDK45 预综合流已建立并完成 `SYN_SMALL_KV` 降规模 mapped compile；第二轮流水线化优化（normalize 乘法拆两拍 + reciprocal 初始化拆两拍）的 DC 综合正在运行。最终官方面积、时序、功耗交付仍需 Cadence Genus 物理综合报告。
+当前结论：硬件已从 legacy SRAM-like core 推进到赛题 baseline 所需的集成 IP 形态，包含 AXI4-Lite CSR、AXI4 Master DMA、buffer controller、orchestration FSM、single-row FlashAttention core 和 `fa_ip_top`。当前 VCS 回归已覆盖 AXI4-Lite、DMA read/write、IRQ/W1C/back-to-back 和六类端到端向量，统一 `make regression` 为 10/10 PASS；三轮保守时序优化后六类 case 均为 `CYCLES=242,310`、`MaxAE<=1 LSB`，满足 `<300,000 cycles` 与精度阈值。DC/Nangate45 `SYN_SMALL_KV` 预综合 critical path slack 0.02 ns（首次正余量），cell area 458,346，Levels of Logic 从 483 降至 121。最终官方面积、时序、功耗交付仍需 Cadence Genus 物理综合报告。
 
 ## 1. 当前代码结构
 
@@ -95,7 +95,7 @@ hardware/
 | `STRIDE_BYTES` | 已实现 | `fa_axi_lite_slave.sv`, `fa_buf_ctrl.sv` | 默认 `D*2=128`，集成测试配置 |
 | `NEG_LARGE` | 已实现 | `fa_axi_lite_slave.sv`, `fa_core.sv` | 传入 mask 路径 |
 | `SCALE` | 已实现 | `fa_axi_lite_slave.sv`, `fa_qk_dot.sv` | baseline `1/sqrt(64)=1/8` 对应 Q8.8 `32` |
-| `CYCLES` | 已实现/仿真通过 | `fa_ctrl.sv`, `tb_fa_ip_top.sv` | 两轮时序优化后集成仿真读到 `242,054` |
+| `CYCLES` | 已实现/仿真通过 | `fa_ctrl.sv`, `tb_fa_ip_top.sv` | 三轮时序优化后集成仿真读到 `242,310` |
 | AXI4 Master DMA | 已实现 | `fa_axi_master.sv` | 支持 32-bit data、INCR burst、chained burst |
 | AXI4 Master read path | 已实现/仿真通过 | `tb_fa_dma.sv` | read/chained burst TB 通过；仓库缺独立 read filelist |
 | AXI4 Master write path | 已实现/仿真通过 | `tb_fa_dma_write.sv` | write/chained burst TB 通过 |
@@ -110,7 +110,7 @@ hardware/
 | O writeback buffer | 已实现 | `fa_buf_ctrl.sv` | 捕获 core 输出行后经 DMA 写回 |
 | Orchestration FSM | 已实现 | `fa_ctrl.sv` | `LOAD_KV -> LOAD_Q -> CORE -> STORE_O` 逐行执行 |
 | 端到端写回 O | 已实现/仿真通过 | `tb_fa_ip_top.sv` | 从 memory model 回读 O，与 `O_ref.hex` 比对 |
-| `<300,000 cycles` | 已实现/仿真通过 | `sim.log`, `REG_CYCLES` | 两轮时序优化后 6 类 IP 向量均为 `242,054 cycles` |
+| `<300,000 cycles` | 已实现/仿真通过 | `sim.log`, `REG_CYCLES` | 三轮时序优化后 6 类 IP 向量均为 `242,310 cycles` |
 | 精度阈值 `MAE<=0.03, MaxAE<=0.10` | 已实现/仿真通过 | `tb_fa_ip_top.sv`, `sim.log` | 6 类 IP 向量 MaxAE ≤ 1 LSB，远低于 `0.10` |
 | 面积 `<=2M gates` | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.area.rpt` | DC/Nangate45 `SYN_SMALL_KV` 参考面积：cell area 467,505.376，非官方 Genus gate estimate |
 | 目标频率时序收敛 | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.qor.rpt` | DC/Nangate45 10 ns 预检 slack 0.00 ns，报告为 MET；仍需 Genus 官方闭环 |
@@ -176,7 +176,7 @@ make clean && make TOP=tb_fa_ip_top
 [REGR PASS] ip TEST=incremental
 [REGR PASS] ip TEST=extreme
 [REGR PASS] ip TEST=small_values
-Cycle count: 242054
+Cycle count: 242310
 MaxAE = 1 LSB
 ```
 
@@ -248,7 +248,7 @@ AXI DMA test: 55 PASS, 0 FAIL
 | 算法功能 | baseline 主功能已实现 |
 | 标准 IP 接口 | 主路径已实现，AXI-Lite standalone 和部分控制位验证不足 |
 | 精度 | 6 类 IP 向量 RTL 回归均满足赛题阈值 |
-| 性能 | 两轮时序优化后 6 类 IP 向量 `CYCLES=242,054`，满足 `<300,000 cycles` |
+| 性能 | 三轮时序优化后 6 类 IP 向量 `CYCLES=242,310`，满足 `<300,000 cycles` |
 | 覆盖 | `make regression` 覆盖 axi_lite/dma_write/dma_read/irq + 6 类 IP TEST，10/10 PASS |
 | 面积/时序 | DC/Nangate45 `SYN_SMALL_KV` 预综合 cell area 467,505.376，10 ns slack 0.00 ns（MET）；仍需 Genus 官方报告确认 |
 | 交付完整性 | RTL/TB/SIM 和本地 DC 预综合流基本齐备，官方 Genus 综合报告、正式设计文档仍缺 |
@@ -273,22 +273,22 @@ AXI DMA test: 55 PASS, 0 FAIL
 
 ### 6.1 综合慢原因
 
-更新：2026-06-01 两轮保守时序优化后，`fa_core` 已将 row max、alpha rescale 和 normalize 从 64 路单拍组合改为 8-lane 分组多拍执行；normalize 乘法进一步拆为乘法/移位两拍流水线；reciprocal 初始化拆为归一化/除法两拍。VCS 回归保持通过，6 类 IP 向量 cycle 均为 `242,054`，仍低于 `<300,000`。DC/Nangate45 `SYN_SMALL_KV` 两轮综合结果如下：
+更新：2026-06-02 三轮保守时序优化后，`fa_core` 已将 row max、alpha rescale 和 normalize 从 64 路单拍组合改为 8-lane 分组多拍执行；normalize 乘法拆为乘法/移位两拍流水线；DW_divider 替换为 256×18-bit ROM LUT；NR 迭代每轮拆为 product/correction 两拍。VCS 回归保持通过，6 类 IP 向量 cycle 均为 `242,310`，仍低于 `<300,000`。DC/Nangate45 `SYN_SMALL_KV` 三轮综合结果如下：
 
-| 指标 | 优化前 | 第一轮 | 第二轮 | 结论 |
-| --- | ---: | ---: | ---: | --- |
-| Levels of Logic | 483 | 221 | 209 | 持续改善 |
-| Setup WNS | -13.34 ns | 0.00 ns | 0.00 ns | MET |
-| Normalize 路径最紧 slack | — | 0.00 ns | 0.01 ns | 流水线化后有余量 |
-| Cell Area | 1,023,445.907 | 467,505.376 | 470,278.160 | +0.6%（流水线寄存器开销） |
-| Compile Wall Time | 4,906.76 s | 3,329.63 s | 3,309.46 s | 稳定 |
+| 指标 | 优化前 | 第一轮 | 第二轮 | 第三轮 | 结论 |
+| --- | ---:| ---:| ---:| ---:| --- |
+| Levels of Logic | 483 | 221 | 209 | 121 | 大幅改善 |
+| Critical Path Slack | -13.34 ns | 0.00 ns | 0.00 ns | 0.02 ns | 首次正余量 |
+| Cell Area | 1,023,446 | 467,505 | 470,278 | 458,345 | LUT 比 DW_divider 更小 |
+| Compile Wall Time | 4,907 s | 3,330 s | 3,309 s | 3,615 s | 稳定 |
 
 剩余需要关注的综合风险：
 
 | 原因 | 当前证据 | 后续处理方向 |
 | --- | --- | --- |
-| reciprocal DW_divider 仍是 #1 最紧路径 | `tmp_q_reg → x_q_reg`，slack 0.00 ns | 可进一步拆 DW_divider 为多拍或用 LUT 替代 |
-| normalize 乘法路径已有余量 | `norm_group_q → norm_mul_q`，slack 0.01 ns | 当前可接受 |
+| normalize 乘法为当前最紧路径 | `norm_group_q → norm_mul_q`，slack 0.02 ns | 已有正余量，可接受 |
+| DW_divider 已消除 | LUT 替代后不再出现在 top 20 关键路径 | — |
+| NR 迭代已流水线化 | 拆为 product/correction 两拍后不再出现在 top 20 | — |
 | PV accumulate 仍保留 64 路单拍累加 | area report 中 `u_core` 仍有大量 `DW_mult_tc` / `DW01_add` | 下一轮可将 `S_P_WAIT` 也改为分组多拍或复用乘法器 |
 | K/V resident buffer 不适合 full 配置寄存器综合 | `SYN_SMALL_KV` 下已降规模；full 配置会放大到 K/V 各 262,144 bit | SRAM/memory macro 化，或改 tile/ping-pong buffer |
 | `fa_axi_master` 存在 latch warning | DC elaboration 报 `fa_axi_master.sv:100` always_ff block contains latch | 单独修复 AXI master 默认赋值/寄存器保持逻辑 |
