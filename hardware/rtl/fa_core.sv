@@ -6,7 +6,8 @@
 //
 // FSM: IDLE -> SETUP_Q -> COMPUTE_SCORES -> FIND_MAX -> ALPHA_REQ/WAIT
 //     -> RESCALE -> P_REQ -> P_WAIT (3 cycles/token, bj advance merged)
-//     -> NEXT_TILE (skip masked) -> ... -> NORM_REQ/WAIT -> WRITEBACK -> DONE
+//     -> NEXT_TILE (skip masked) -> ... -> NORM_REQ/WAIT -> NORM_APPLY/SHIFT
+//     -> WRITEBACK -> DONE
 
 `timescale 1ns/1ps
 
@@ -67,6 +68,7 @@ module fa_core
         S_NORM_REQ,
         S_NORM_WAIT,
         S_NORM_APPLY,
+        S_NORM_SHIFT,
         S_WRITEBACK,
         S_DONE
     } state_t;
@@ -101,6 +103,10 @@ module fa_core
     logic [$clog2(ELEM_GROUPS)-1:0] rescale_group_q;
     logic [$clog2(ELEM_GROUPS)-1:0] norm_group_q;
     logic [63:0] alpha_q;
+
+    // Normalize pipeline registers
+    logic signed [95:0]       norm_mul_q [0:CORE_LANES-1];
+    logic                     norm_zero_q;
 
     // Error latch
     logic error_q;
@@ -224,7 +230,8 @@ module fa_core
             end
             S_NORM_REQ:                                   state_d = S_NORM_WAIT;
             S_NORM_WAIT:      if (nr_done)                state_d = S_NORM_APPLY;
-            S_NORM_APPLY: begin
+            S_NORM_APPLY:                                 state_d = S_NORM_SHIFT;
+            S_NORM_SHIFT: begin
                 if (norm_group_q == ELEM_GROUPS - 1)      state_d = S_WRITEBACK;
                 else                                      state_d = S_NORM_APPLY;
             end
@@ -251,6 +258,8 @@ module fa_core
             rescale_group_q <= '0;
             norm_group_q    <= '0;
             alpha_q         <= '0;
+            norm_zero_q     <= 1'b0;
+            for (int k = 0; k < CORE_LANES; k++) norm_mul_q[k] <= '0;
             cycle_count     <= '0;
             busy          <= 1'b0;
             done_o        <= 1'b0;
@@ -421,15 +430,23 @@ module fa_core
                 end
 
                 S_NORM_APPLY: begin
+                    norm_zero_q <= (l_acc_q == 0);
+                    for (int lane = 0; lane < CORE_LANES; lane++) begin
+                        automatic int idx;
+                        idx = norm_group_q * CORE_LANES + lane;
+                        norm_mul_q[lane] <= o_acc_q[idx] * $signed({64'b0, nr_recip});
+                    end
+                end
+
+                S_NORM_SHIFT: begin
                     for (int lane = 0; lane < CORE_LANES; lane++) begin
                         automatic int idx;
                         automatic logic signed [95:0] val;
                         idx = norm_group_q * CORE_LANES + lane;
-                        if (l_acc_q == 0) begin
+                        if (norm_zero_q) begin
                             o_norm_q[idx] <= '0;
                         end else begin
-                            val = o_acc_q[idx] * $signed({64'b0, nr_recip});
-                            val = val >>> RECIP_FRAC;
+                            val = norm_mul_q[lane] >>> RECIP_FRAC;
                             if (val > Q8_8_MAX) begin
                                 o_norm_q[idx] <= Q8_8_MAX[DATA_W-1:0];
                             end else if (val < Q8_8_MIN) begin
