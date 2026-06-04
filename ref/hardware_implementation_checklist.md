@@ -1,6 +1,6 @@
 # FlashAttention 硬件 baseline 实现清单
 
-检查日期：2026-05-30  
+检查日期：2026-06-03
 代码范围：`hardware/`  
 仿真环境：VCS O-2018.09-SP2 + Verdi FSDB  
 当前主入口：`hardware/rtl/fa_ip_top.sv`、`hardware/tb/tb_fa_ip_top.sv`、`hardware/sim/Makefile`
@@ -19,7 +19,7 @@
 - `部分实现`：baseline 主路径可用，但接口、覆盖、脚本或 directed test 仍有缺口。
 - `未实现`：当前仓库尚无对应实现或报告。
 
-当前结论：硬件已从 legacy SRAM-like core 推进到赛题 baseline 所需的集成 IP 形态，包含 AXI4-Lite CSR、AXI4 Master DMA、buffer controller、orchestration FSM、single-row FlashAttention core 和 `fa_ip_top`。当前 VCS 回归已覆盖 AXI4-Lite、DMA read/write、IRQ/W1C/back-to-back 和六类端到端向量，统一 `make regression` 为 10/10 PASS；三轮保守时序优化后六类 case 均为 `CYCLES=242,310`、`MaxAE<=1 LSB`，满足 `<300,000 cycles` 与精度阈值。DC/Nangate45 `SYN_SMALL_KV` 预综合 critical path slack 0.02 ns（首次正余量），cell area 458,346，Levels of Logic 从 483 降至 121。最终官方面积、时序、功耗交付仍需 Cadence Genus 物理综合报告。
+当前结论：硬件已从 legacy SRAM-like core 推进到赛题 baseline 所需的集成 IP 形态，包含 AXI4-Lite CSR、AXI4 Master DMA、buffer controller、orchestration FSM、single-row FlashAttention core 和 `fa_ip_top`。2026-06-03 fresh VCS 回归覆盖 AXI4-Lite、DMA read/write、IRQ/W1C/back-to-back 和六类端到端向量，统一 `make regression` 为 10/10 PASS；六类 case 均为 `CYCLES=242,310`、`MaxAE<=1 LSB`，满足 `<300,000 cycles` 与精度阈值。DC/Nangate45 `SYN_SMALL_KV` fresh compile 在 10 ns 下 setup slack 0.02 ns，cell area 458,344.602，Levels of Logic 从初版 483 降至 121。当前综合仍是 `Macro Count=0` 的标准单元口径，`$readmemh` ROM/LUT 初始化、full K/V SRAM 宏化、hold/CTS 和最终 Cadence Genus 物理综合报告仍未闭环。
 
 ## 1. 当前代码结构
 
@@ -47,7 +47,7 @@ hardware/
     tb_flash_attention.sv     # legacy local core TB
   sim/
     Makefile
-    filelist_flashattention.f # integrated IP filelist, but default TOP mismatch
+    filelist_flashattention.f # legacy-compatible IP filelist copy
     filelist_fa_ip_top.f
     filelist_axi_test.f
     filelist_fa_dma.f
@@ -112,23 +112,23 @@ hardware/
 | 端到端写回 O | 已实现/仿真通过 | `tb_fa_ip_top.sv` | 从 memory model 回读 O，与 `O_ref.hex` 比对 |
 | `<300,000 cycles` | 已实现/仿真通过 | `sim.log`, `REG_CYCLES` | 三轮时序优化后 6 类 IP 向量均为 `242,310 cycles` |
 | 精度阈值 `MAE<=0.03, MaxAE<=0.10` | 已实现/仿真通过 | `tb_fa_ip_top.sv`, `sim.log` | 6 类 IP 向量 MaxAE ≤ 1 LSB，远低于 `0.10` |
-| 面积 `<=2M gates` | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.area.rpt` | DC/Nangate45 `SYN_SMALL_KV` 参考面积：cell area 467,505.376，非官方 Genus gate estimate |
-| 目标频率时序收敛 | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.qor.rpt` | DC/Nangate45 10 ns 预检 slack 0.00 ns，报告为 MET；仍需 Genus 官方闭环 |
-| 功耗报告 | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.power.rpt` | DC/Nangate45 低活动标注参考功耗已生成，total 约 35.3 mW；非 SAIF/Genus 官方功耗 |
+| 面积 `<=2M gates` | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.area.rpt` | DC/Nangate45 `SYN_SMALL_KV` 参考面积：cell area 458,344.602，Macro Count 0；非官方 Genus gate estimate |
+| 目标频率时序收敛 | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.qor.rpt` | DC/Nangate45 10 ns setup slack 0.02 ns、TNS 0、0 setup violating paths；仍需 hold/CTS、SRAM/ROM macro 和 Genus 官方闭环 |
+| 功耗报告 | 部分实现 | `hardware/syn/reports/nangate45/fa_ip_top.power.rpt` | DC/Nangate45 低活动标注参考功耗已生成，total 约 25.1 mW；非 SAIF/Genus 官方功耗 |
 
 ### 2.4 验证与交付物
 
 | Baseline 项 | 状态 | 位置 | 说明 |
 | --- | --- | --- | --- |
 | self-checking IP testbench | 已实现 | `tb_fa_ip_top.sv` | CSR 配置、启动、轮询、读 cycles、比对 O |
-| VCS + Verdi 仿真脚本 | 部分实现 | `hardware/sim/Makefile` | override `TOP=tb_fa_ip_top` 可跑通；默认 `TOP` 仍不匹配 |
+| VCS + Verdi 仿真脚本 | 已实现/仿真通过 | `hardware/sim/Makefile` | 默认 `all: ip`，并提供 `axi_lite/dma_read/dma_write/irq/regression/legacy` targets |
 | FSDB 波形 | 已实现 | `Makefile`, `tb_fa_ip_top.sv` | `+define+FSDB` 可生成 `flash_attention_wave.fsdb` |
 | RTL 与 golden 对比 | 已实现 | `tb_fa_ip_top.sv` | 与 `software/test_vectors/hex/O_ref.hex` 比较 |
 | random 端到端 RTL 验证 | 已实现/仿真通过 | `tb_fa_ip_top.sv`, `sim.log` | integrated IP random hex 通过 |
-| 6 类测试向量 RTL 回归 | 部分实现 | `software/test_vectors/`, `tb_fa_ip_top.sv` | binary 有 6 类；RTL integrated 目前只直接使用 random hex |
+| 6 类测试向量 RTL 回归 | 已实现/仿真通过 | `software/test_vectors/`, `tb_fa_ip_top.sv` | `make regression` 已串行覆盖 random/zeros/ones/incremental/extreme/small_values |
 | AXI-Lite 单元测试 | 部分实现 | `tb_fa_axi_lite.sv` | TB 存在，但最近记录为 timeout |
 | DMA 单元测试 | 已实现/仿真通过 | `tb_fa_dma.sv`, `tb_fa_dma_write.sv` | read/write/chained burst 有通过记录 |
-| 默认仿真入口 | 部分实现 | `Makefile`, `filelist_flashattention.f` | `make` 默认 `TOP=tb_flash_attention`，当前 filelist 只有 IP TB |
+| 默认仿真入口 | 已实现/仿真通过 | `Makefile`, `filelist_fa_ip_top.f` | 默认 `make` 运行 `ip` target，即 `tb_fa_ip_top` random 向量 |
 | DC/Nangate45 预综合计划 | 已实现 | `ref/local_dc_synthesis_plan.md` | 已明确本地预检口径、库路径、目录结构和实现清单 |
 | DC/Nangate45 综合脚本 | 已实现 | `hardware/syn/scripts/run_dc_nangate45.tcl` | 默认 `make compile` 使用 `SYN_SMALL_KV` 降规模配置，已完成 mapped compile |
 | Genus 综合脚本 | 未实现 | 无 Genus 脚本/报告 | 有 Cadence 环境后再建立官方综合脚本 |
@@ -146,15 +146,15 @@ cd hardware/sim
 make clean && make
 ```
 
-当前问题：
+当前状态：
 
 ```text
-FAIL
-原因：Makefile 默认 TOP=tb_flash_attention，但 filelist_flashattention.f 当前只包含 tb_fa_ip_top。
-典型 VCS 报错：Top module/entity/config "tb_flash_attention" is not found.
+PASS-equivalent
+Makefile 默认 all: ip，使用 filelist_fa_ip_top.f + tb_fa_ip_top。
+本轮 fresh regression 已覆盖同一路径的 ip TEST=random，并且 10/10 回归 PASS。
 ```
 
-结论：默认入口需要修复。建议将默认 `TOP` 改成 `tb_fa_ip_top`，或拆成 `make ip`、`make legacy`、`make axi`、`make dma` 等 target。
+结论：默认入口已修复；legacy local-core 仍保留为单独 `make legacy`，不作为 baseline 阻塞。
 
 ### 3.2 Integrated IP Top
 
@@ -183,7 +183,7 @@ MaxAE = 1 LSB
 说明：
 
 - 覆盖 AXI4-Lite CSR 配置、AXI4 Master 读 Q/K/V、内部计算、AXI4 Master 写 O、CSR 轮询 done、读 `CYCLES`、回读 O 与 golden 比对。
-- 保守时序优化后 6 类 IP 向量均为 `239,750 cycles`，仍低于赛题 `<300,000 cycles`。
+- 保守时序优化后 6 类 IP 向量均为 `242,310 cycles`，仍低于赛题 `<300,000 cycles`。
 - 6 类 IP 向量 MaxAE ≤ 1 LSB，低于赛题 `MaxAE <= 0.10`。
 - testbench 已用 real 格式打印 MAE，便于直接检查 LSB 级误差。
 
@@ -250,7 +250,7 @@ AXI DMA test: 55 PASS, 0 FAIL
 | 精度 | 6 类 IP 向量 RTL 回归均满足赛题阈值 |
 | 性能 | 三轮时序优化后 6 类 IP 向量 `CYCLES=242,310`，满足 `<300,000 cycles` |
 | 覆盖 | `make regression` 覆盖 axi_lite/dma_write/dma_read/irq + 6 类 IP TEST，10/10 PASS |
-| 面积/时序 | DC/Nangate45 `SYN_SMALL_KV` 预综合 cell area 467,505.376，10 ns slack 0.00 ns（MET）；仍需 Genus 官方报告确认 |
+| 面积/时序 | DC/Nangate45 `SYN_SMALL_KV` fresh compile cell area 458,344.602，10 ns setup slack 0.02 ns（MET）；Macro Count 0，仍需 SRAM/ROM macro、hold/CTS 和 Genus 官方报告确认 |
 | 交付完整性 | RTL/TB/SIM 和本地 DC 预综合流基本齐备，官方 Genus 综合报告、正式设计文档仍缺 |
 
 ## 6. 本地 DC / Nangate45 预综合实现清单
@@ -268,28 +268,48 @@ AXI DMA test: 55 PASS, 0 FAIL
 | P1 | 跑 elaborate-only 检查 | 已实现 | `make elab` 通过，无 fatal error、无 unresolved module；warning 已归档到 DC log/check report |
 | P1 | 跑 mapped compile | 部分实现 | `make compile` 在 `SYN_SMALL_KV` 降规模配置通过，生成 Nangate mapped `.ddc` 和 `.v`；full K/V 配置在 16 GB RAM 本机未完成 |
 | P1 | 生成参考报告 | 已实现 | `check/area/timing/power/qor` 报告已落盘，并回填 `ref/hardware-validation.md` |
-| P1 | 处理综合阻塞项 | 部分实现 | 已绕开大型 K/V reset loop 和 full K/V compile 内存瓶颈；仍需处理 `fa_axi_master` latch warning、`$readmemh` ROM 初始化、full K/V SRAM 宏化和 10 ns timing violation |
+| P1 | 处理综合阻塞项 | 部分实现 | 已绕开大型 K/V reset loop 和 full K/V compile 内存瓶颈，10 ns setup 已 MET；仍需处理 `fa_axi_master` latch warning、`$readmemh` ROM 初始化、full K/V SRAM 宏化和 hold/CTS |
 | P2 | 准备 Genus 迁移说明 | 部分实现 | DC 的 filelist/SDC/报告字段已可迁移；仍需补 Cadence Genus 官方脚本和物理综合报告 |
 
 ### 6.1 综合慢原因
 
-更新：2026-06-02 三轮保守时序优化后，`fa_core` 已将 row max、alpha rescale 和 normalize 从 64 路单拍组合改为 8-lane 分组多拍执行；normalize 乘法拆为乘法/移位两拍流水线；DW_divider 替换为 256×18-bit ROM LUT；NR 迭代每轮拆为 product/correction 两拍。VCS 回归保持通过，6 类 IP 向量 cycle 均为 `242,310`，仍低于 `<300,000`。DC/Nangate45 `SYN_SMALL_KV` 三轮综合结果如下：
+更新：2026-06-03 fresh 验证确认，`fa_core` 已将 row max、alpha rescale 和 normalize 从 64 路单拍组合改为 8-lane 分组多拍执行；normalize 乘法拆为乘法/移位两拍流水线；DW_divider 替换为 256×18-bit reciprocal init LUT；NR 迭代每轮拆为 product/correction 两拍。VCS 回归保持通过，6 类 IP 向量 cycle 均为 `242,310`，仍低于 `<300,000`。DC/Nangate45 `SYN_SMALL_KV` 三轮综合结果如下：
 
 | 指标 | 优化前 | 第一轮 | 第二轮 | 第三轮 | 结论 |
 | --- | ---:| ---:| ---:| ---:| --- |
 | Levels of Logic | 483 | 221 | 209 | 121 | 大幅改善 |
 | Critical Path Slack | -13.34 ns | 0.00 ns | 0.00 ns | 0.02 ns | 首次正余量 |
 | Cell Area | 1,023,446 | 467,505 | 470,278 | 458,345 | LUT 比 DW_divider 更小 |
-| Compile Wall Time | 4,907 s | 3,330 s | 3,309 s | 3,615 s | 稳定 |
+| Compile Wall Time | 4,907 s | 3,330 s | 3,309 s | 3,080 s | fresh run 更快 |
 
 剩余需要关注的综合风险：
 
 | 原因 | 当前证据 | 后续处理方向 |
 | --- | --- | --- |
 | normalize 乘法为当前最紧路径 | `norm_group_q → norm_mul_q`，slack 0.02 ns | 已有正余量，可接受 |
-| DW_divider 已消除 | LUT 替代后不再出现在 top 20 关键路径 | — |
+| DW_divider 已消除 | fresh mapped netlist 未检出 `DW_div`，旧 divider 不再出现 | 保持 |
 | NR 迭代已流水线化 | 拆为 product/correction 两拍后不再出现在 top 20 | — |
 | PV accumulate 仍保留 64 路单拍累加 | area report 中 `u_core` 仍有大量 `DW_mult_tc` / `DW01_add` | 下一轮可将 `S_P_WAIT` 也改为分组多拍或复用乘法器 |
 | K/V resident buffer 不适合 full 配置寄存器综合 | `SYN_SMALL_KV` 下已降规模；full 配置会放大到 K/V 各 262,144 bit | SRAM/memory macro 化，或改 tile/ping-pong buffer |
-| `fa_axi_master` 存在 latch warning | DC elaboration 报 `fa_axi_master.sv:100` always_ff block contains latch | 单独修复 AXI master 默认赋值/寄存器保持逻辑 |
+| exp/recip LUT 仍未综合等价闭环 | DC 报 `VER-281`，`$readmemh` initial block 被忽略；当前 `Macro Count=0` | 改 ROM macro、case ROM 或 foundry 支持的 initialized ROM flow |
+| `fa_axi_master` 存在 latch warning | DC elaboration 报 `fa_axi_master.sv:100` always_ff block contains latch | 单独修复 AXI master 常量输出/寄存器保持逻辑 |
 | 当前结果仍是 DC/Nangate45 预检口径 | 本机无 Cadence Genus 官方报告 | 后续在 Genus 环境补官方面积、时序、功耗闭环 |
+
+### 6.2 SRAM / ROM 宏化实现清单
+
+当前 fresh DC report 的 `Macro Count = 0`，因此所有存储和 LUT 都仍被标准单元口径污染。正式综合前建议按以下优先级处理：
+
+| 优先级 | 对象 | 当前规模 | 状态 | 建议 |
+| --- | --- | ---: | --- | --- |
+| P0 | `fa_buf_ctrl.k_mem` | full `16,384 x 16` = `262,144 bit` | 未宏化 | 改 SRAM/register-file macro 或 tile SRAM |
+| P0 | `fa_buf_ctrl.v_mem` | full `16,384 x 16` = `262,144 bit` | 未宏化 | 改 SRAM/register-file macro 或 tile SRAM |
+| P0 | `fa_exp_lut.lut_rom` | `513 x 17` = `8,721 bit` | 未宏化；`$readmemh` 综合被忽略 | 改 ROM macro、case ROM 或 initialized ROM flow |
+| P0 | `fa_reciprocal.recip_lut` | `256 x 18` = `4,608 bit` | 未宏化；`$readmemh` 综合被忽略 | 改 ROM macro、case ROM 或 initialized ROM flow |
+| P1 | `fa_core.o_acc_q` | `64 x 64` = `4,096 bit` | 暂保留寄存器 | 若面积紧张，再评估多 bank RF/SRAM；需处理同步读延迟 |
+| P2 | `q_buf_r/o_buf_r/q_row_r/scores_q/o_norm_q` | 单个约 `1,024 bit` | 暂保留寄存器 | 容量小且并行访问宽，宏化优先级低 |
+
+SRAM 接入约束：
+
+- 现有 `fa_core` 希望一次读取完整 `D=64` K/V row。若继续一拍给齐，需要 64 lane bank；若改成 `CORE_LANES=8` streaming，则需调整 core 状态机和读延迟。
+- 大多数 SRAM macro 是同步读，不能直接替换当前组合数组读口。
+- AXI CSR、FSM、握手寄存器、reciprocal/normalize pipeline 寄存器不建议 SRAM 化。

@@ -149,14 +149,14 @@ make vectors
 
 | Case | Cycle count | RD_BYTES | WR_BYTES | MAE LSB | MaxAE LSB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `random` | 228,742 | 21,004,288 | 32,768 | 0.504517 | 1 |
-| `zeros` | 228,742 | 21,004,288 | 32,768 | 0.000000 | 0 |
-| `ones` | 228,742 | 21,004,288 | 32,768 | 0.964844 | 1 |
-| `incremental` | 228,742 | 21,004,288 | 32,768 | 0.585938 | 1 |
-| `extreme` | 228,742 | 21,004,288 | 32,768 | 0.504211 | 1 |
-| `small_values` | 228,742 | 21,004,288 | 32,768 | 0.556274 | 1 |
+| `random` | 242,310 | 21,004,288 | 32,768 | 0.504517 | 1 |
+| `zeros` | 242,310 | 21,004,288 | 32,768 | 0.000000 | 0 |
+| `ones` | 242,310 | 21,004,288 | 32,768 | 0.964844 | 1 |
+| `incremental` | 242,310 | 21,004,288 | 32,768 | 0.585938 | 1 |
+| `extreme` | 242,310 | 21,004,288 | 32,768 | 0.504211 | 1 |
+| `small_values` | 242,310 | 21,004,288 | 32,768 | 0.556274 | 1 |
 
-`1 LSB = 1/256 = 0.00390625`，因此当前 RTL 端到端 `MaxAE <= 1 LSB` 低于赛题 `MaxAE <= 0.10`。`228,742 cycles` 低于 baseline 目标 `<300,000 cycles`。
+`1 LSB = 1/256 = 0.00390625`，因此当前 RTL 端到端 `MaxAE <= 1 LSB` 低于赛题 `MaxAE <= 0.10`。`242,310 cycles` 低于 baseline 目标 `<300,000 cycles`。
 
 ## 本地 DC 预综合结果
 
@@ -176,16 +176,16 @@ make compile      # SYN_SMALL_KV mapped compile
 make compile_full # full K/V 配置，当前本机未完成
 ```
 
-已生成 `reports/nangate45/fa_ip_top.{check,area,timing,power,qor}.rpt`、`outputs/nangate45/fa_ip_top_mapped.v` 和 `outputs/nangate45/fa_ip_top.ddc`。`make compile` 无 fatal error、无 unresolved module/black box，mapped netlist 中已出现 Nangate 标准单元；但 10 ns 时序未收敛，QoR 报告显示 setup WNS `-13.34 ns`、TNS `-250.69 ns`。详细结果和实现清单见 `../ref/local_dc_synthesis_plan.md` 与 `../ref/hardware-validation.md`。
+已生成 `reports/nangate45/fa_ip_top.{check,area,timing,power,qor}.rpt`、`outputs/nangate45/fa_ip_top_mapped.v` 和 `outputs/nangate45/fa_ip_top.ddc`。2026-06-03 fresh `make compile` 无 fatal error、无 unresolved module/black box，mapped netlist 中已出现 Nangate 标准单元；10 ns setup 已 MET，QoR 报告显示 critical path slack `0.02 ns`、TNS `0.00 ns`、cell area `458,344.602`、Levels of Logic `121`、Macro Count `0`。该结果仍是 DC/Nangate45 预检口径，不代表 full K/V SRAM/ROM macro 或官方 Genus 闭环。详细结果和实现清单见 `../ref/local_dc_synthesis_plan.md` 与 `../ref/hardware-validation.md`。
 
 ## 已知限制
 
 - `hardware/syn` 已建立，但默认 `make compile` 使用 `SYN_SMALL_KV` 降规模配置，不是完整 `N=256` resident K/V 功能等价网表。
-- 10 ns DC/Nangate45 预综合时序未收敛，不能声明目标频率闭合。
+- 10 ns DC/Nangate45 setup 已 MET，但 hold/CTS、SRAM/ROM macro 和官方 Genus 物理综合仍未闭环，不能声明最终目标频率闭合。
 - 尚无 Cadence Genus 官方面积/时序/功耗报告，不能声明官方 `<=2M gates`。
 - `CTRL.SOFT_RESET` 目前作为 CSR 位保存，未联动为全局内部软复位。
-- `fa_exp_lut.sv` 中的 `$readmemh` initial block 会被 DC 忽略，后续正式综合应改成综合友好的 ROM/LUT 建模。
+- `fa_exp_lut.sv` 和 `fa_reciprocal.sv` 中的 `$readmemh` initial block 会被 DC 忽略，后续正式综合应改成综合友好的 ROM/LUT 建模或 macro/init flow。
 - `fa_axi_master.sv` 当前有 DC latch warning，需要在后续 lint/综合清理中处理。
 - `make view` 入口存在，但当前已验证的 IP/IRQ testbench 没有实际 `$fsdbDumpfile/$fsdbDumpvars` 调用；需要波形时应先补受 plusarg 控制的 FSDB dump。
 - `fa_top.sv` / `tb_flash_attention.sv` 是 legacy local-core 路径；当前 baseline 主入口是 `fa_ip_top.sv`。
-- K/V resident buffer 简化了控制和验证，但综合面积可能较大，后续若做 P2 优化应考虑 tile/ping-pong buffer 和 DMA/compute overlap。
+- K/V resident buffer 简化了控制和验证，但 full 配置 K/V 各 `262,144 bit` 不应映射成标准单元；后续应使用 SRAM/register-file macro，或改 tile/ping-pong buffer 和 DMA/compute overlap。

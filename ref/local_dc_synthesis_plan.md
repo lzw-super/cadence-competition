@@ -146,10 +146,10 @@ make compile
 | 阶段 | 状态 | 结果 |
 | --- | --- | --- |
 | 环境/读库 | PASS | DC 能读取 `/home/synopsys/syn/nangate45/db/nangate.db`，库名 `NangateOpenCellLibrary` |
-| Elaborate-only | PASS | `make elab` 无 `Error:`、无 unresolved module/black box；CPU 34 s，内存 335 MB |
-| Mapped compile | PARTIAL | `make compile` 在 `SYN_SMALL_KV` 降规模配置完成 `Optimization Complete`，写出 mapped Verilog 和 DDC |
+| Elaborate-only | PASS | `make elab` 无 `Error:`、无 unresolved module/black box；CPU 56 s，session memory 610 MB |
+| Mapped compile | PASS | 2026-06-03 刷新 `make compile`，`SYN_SMALL_KV` 降规模配置完成 `Optimization Complete`，写出 mapped Verilog 和 DDC |
 | Netlist | PASS | `outputs/nangate45/fa_ip_top_mapped.v` 中已出现 Nangate 标准单元，`outputs/nangate45/fa_ip_top.ddc` 已生成 |
-| 报告 | PARTIAL | `check/area/timing/power/qor` 报告已生成，但 10 ns setup/hold 未收敛 |
+| 报告 | PARTIAL | `check/area/timing/power/qor` 报告已生成；10 ns setup MET，hold/CTS 和 memory macro flow 未闭环 |
 | Full K/V compile | PENDING | `make compile_full` 未完成，full resident K/V 配置预计需要更多内存或 SRAM macro flow |
 | Genus 官方报告 | PENDING | 仍需 Cadence Genus 物理综合报告作为比赛口径 |
 
@@ -158,17 +158,28 @@ make compile
 | 指标 | 结果 |
 | --- | --- |
 | DC log errors | `0` |
-| DC log warnings | `204` |
-| Cell area | `1,023,445.907003` |
-| Cells | `568,051` |
-| Sequential cells | `18,122` |
-| Setup WNS / TNS | `-13.34 ns` / `-250.69 ns` |
-| Setup violating paths | `33` |
-| Hold WNS / TNS | `-0.10 ns` / about `-1089 ns` |
-| Hold violating paths | `17,127` |
-| Power estimate | about `35.3 mW`, low-effort activity propagation, no SAIF |
-| Compile CPU / wall time | `4993 s` CPU / `4906.76 s` wall |
-| Peak session memory | `2289 MB` |
+| DC log warnings | `217` |
+| Cell area | `458,344.601815` |
+| Cells / leaf cells | `232,606` / `231,873` |
+| Sequential cells | `19,838` in area report; `19,410` leaf sequential in QoR |
+| Macro count | `0` |
+| Setup critical path slack / TNS | `0.02 ns` / `0.00 ns` |
+| Setup violating paths | `0` |
+| Hold worst / total hold violation | `-0.10 ns` / `-1408.10 ns` |
+| Hold violating paths | `19,383` |
+| Critical path | `u_core/norm_group_q_reg[1] -> u_core/norm_mul_q_reg[4][95]` |
+| Power estimate | about `25.1 mW`, low-effort activity propagation, no SAIF |
+| Compile CPU / wall time | `2807.84 s` CPU / `3079.60 s` wall |
+| Peak session memory | `1182 MB` |
+
+综合日志中仍需跟踪的 warning：
+
+| Warning | 证据 | 影响 |
+| --- | --- | --- |
+| `$readmemh` initial block 被忽略 | `fa_exp_lut.sv:33`、`fa_reciprocal.sv:37` 报 `VER-281` | 仿真 LUT 正确，但综合网表不会自动固化 ROM 内容；正式 ASIC flow 必须改 ROM/macro/case 建模 |
+| AXI master latch warning | `fa_axi_master.sv:100` 报 `ELAB-978` | 当前网表将 `size/burst/strb` 优化为常量 assign；仍建议清理 RTL，消除 lint 噪声 |
+| 高扇出 clock 估计 | `u_core/u_recip/clk`: `19410` loads，`TIM-134` | 本地 DC 未做 CTS，hold/high-fanout 仅作预检参考 |
+| post-check LINT warnings | `check.rpt` 有 `4757` 条 warning | 主要是综合优化后的未连接/常量/无负载遗留；无 fatal error |
 
 ## 6. 预期通过标准
 
@@ -195,33 +206,54 @@ make compile
 | P0 | 编写 `run_dc_nangate45.tcl` | 已完成 | 默认 `SYN_SMALL_KV` smoke compile，按 `analyze/elaborate/link/check_design/compile/report` 流程实现 |
 | P0 | 编写初始 `fa_ip_top.sdc` | 已完成 | 起步 10 ns 时钟约束，后续扫频 |
 | P1 | 跑 DC elaborate-only 可综合性检查 | 已完成 | `make elab` 通过，无 fatal error、无 unresolved module |
-| P1 | 跑 DC Nangate45 映射综合 | 部分完成 | `make compile` 在 `SYN_SMALL_KV` 降规模配置通过；full K/V 配置未完成 |
-| P1 | 归档综合 warning/error | 已完成 | 已记录 `VER-281`、`ELAB-978`、TIM-134、LINT warnings、timing violations |
-| P2 | 根据 DC 结果修 RTL 可综合性问题 | 部分完成 | 已跳过大型 K/V reset loop并提供 `SYN_SMALL_KV`；仍需修 ROM 建模、latch warning、full K/V SRAM 宏化和 timing |
+| P1 | 跑 DC Nangate45 映射综合 | 已完成 | `make compile` 在 `SYN_SMALL_KV` 降规模配置通过；full K/V 配置未完成 |
+| P1 | 归档综合 warning/error | 已完成 | 已记录 `VER-281`、`ELAB-978`、TIM-134、LINT warnings、hold/CTS 风险 |
+| P2 | 根据 DC 结果修 RTL 可综合性问题 | 部分完成 | 已跳过大型 K/V reset loop并提供 `SYN_SMALL_KV`；10 ns setup 已 MET，仍需修 ROM 建模、latch warning、full K/V SRAM 宏化和 hold/CTS |
 | P2 | 迁移到 Cadence Genus 官方综合流 | 未实现 | 有 Genus 环境后补官方脚本、SDC、物理综合报告和提交材料 |
 
 ## 8. 为什么综合很慢
 
-本次默认 `make compile` 在降规模 `SYN_SMALL_KV` 下仍用了约 `4993 s` CPU / `4906.76 s` wall。主要原因不是工具坏了，而是 RTL 当前对综合器非常“重”：
+本次默认 `make compile` 在降规模 `SYN_SMALL_KV` 下仍用了 `2807.84 s` CPU / `3079.60 s` wall。主要原因不是工具坏了，而是 RTL 当前对综合器仍然很重：
 
-- `fa_core` 面积占比约 `90.7%`，报告中大量 `DW_mult_tc` 和 `DW01_add` 实例来自 64 维 dot-product、64 路 PV accumulate 和宽定点 datapath。DC 在 resource sharing、logic optimization、mapping optimization 上分别花了约 `558 s`、`1475 s`、`2670 s`。
-- 关键路径有 `483` 级逻辑，10 ns 下 setup WNS `-13.34 ns`。综合器会反复尝试重构、缓冲、映射和尺寸优化，但组合路径太长，优化收益很有限，时间就被拖长。
-- `fa_buf_ctrl` 的 K/V resident buffer 即使在 `SYN_SMALL_KV` 下也推断为 K/V 各 `4096` bit flip-flop array；full 配置会膨胀到 K/V 各 `262,144` bit。没有 SRAM macro 时，DC 会把这些当寄存器和大 mux 处理，速度和面积都会很差。
-- `fa_reciprocal` 当前含 64-bit 除法/乘法式 NR 初值路径，DesignWare 除法器和乘法器在 mapping 阶段会产生大量逻辑。
-- 约束设置了 `set_max_fanout 8` 和较小 transition，且报告显示 reciprocal 子模块 clock fanout 达 `17,718` loads；缓冲插入和高扇出估计也会增加优化工作。
-- `compile_full` 使用 full K/V + `compile_ultra`，会比默认 smoke compile 更慢，当前本机 16 GB RAM 不适合直接跑完整 resident-buffer 寄存器实现。
+- QoR 分段耗时显示 `Mapping Optimization = 1770.15 s`，占总 compile CPU 的约 63%；`Resource Sharing = 481.89 s`，`Logic Optimization = 432.88 s`。最长时间花在实现选择、缓冲、尺寸优化和 design-rule cleanup。
+- `fa_core` 占总 cell area `79.1%`，`u_buf` 占 `19.1%`。日志显示 `fa_core_DW_mult_tc_0..79`、`fa_qk_dot_DW_mult_tc_0..64`、大量 `DW01_add` 被逐个映射；这来自 64 维 dot-product、PV accumulate、normalize/rescale 和宽定点 datapath。
+- 关键路径已从旧版 `483` 级压到 `121` 级并在 10 ns 下达到 setup slack `0.02 ns`，但紧路径仍是 normalize 乘法：`norm_group_q -> norm_mul_q`。setup 能过不代表优化便宜，DC 仍要遍历大量乘法器和加法树实现。
+- `fa_buf_ctrl` 的 K/V resident buffer 在 `SYN_SMALL_KV` 下已被缩到 K/V 各 `4096` bit，但仍推断为 flip-flop array 与宽 mux；full 配置会变成 K/V 各 `262,144` bit。没有 SRAM macro 时，面积、扇出和优化时间都会被严重污染。
+- 当前 `Macro Count = 0`，说明 K/V buffer、exp LUT、reciprocal LUT 都没有走 macro/ROM flow。`$readmemh` 在 DC 中被忽略后，LUT 内容还没有综合等价闭环。
+- 后期日志进入 `Design Rule Fixing (max_fanout)`，被点名的 net 包括 `u_buf/*`、`u_core/mult_*` 和 `u_core/u_recip/*`；高扇出 clock 估计 `u_core/u_recip/clk` 有 `19410` loads。未做 CTS 的 DC 估计会让 hold/fanout 相关优化继续消耗时间。
+- `compile_full` 使用 full K/V + `compile_ultra`，会比默认 smoke compile 更慢；当前本机 16 GB RAM 不适合直接跑完整 resident-buffer 寄存器实现。
 
 后续提速和收敛方向：
 
 - 将 K/V resident array 替换为 SRAM/memory macro 或 tile/ping-pong buffer，不让综合器映射为海量触发器。
-- 给 `fa_core` 增加 pipeline，把 row-max、exp/rescale、PV accumulate、normalize 分成多拍，降低 483 级组合路径。
-- 把 `fa_exp_lut` 改成综合友好的 ROM/case/宏单元，避免 `$readmemh` 在 DC 中被忽略。
+- 给 `fa_core` 的 PV accumulate / normalize 路径继续做乘法器复用或更细 pipeline，减少并行 `DW_mult_tc` 数量。
+- 把 `fa_exp_lut` 和 `fa_reciprocal` 初值 LUT 改成综合友好的 ROM/case/宏单元，避免 `$readmemh` 在 DC 中被忽略。
 - 固定 AXI `size/burst/strb` 这类常量输出为 `assign` 或明确常量寄存器，清掉 `fa_axi_master` latch warning。
 - 对 DC 先做 `compile -map_effort low/medium` smoke，再只对 `u_core` 或关键子模块做局部优化；完整 PPA 交给 Genus/物理综合或 memory-macro flow。
 
-## 9. 已知风险
+## 9. SRAM / ROM 宏化建议
+
+当前 DC 报告 `Macro Count = 0`，所以面积和时序仍是“纯标准单元”口径。正式 ASIC/Genus flow 中应优先把以下结构换成 SRAM/ROM macro 或等效 wrapper：
+
+| 优先级 | RTL 对象 | 当前规模 | 建议实现 | 原因 |
+| --- | --- | ---: | --- | --- |
+| P0 | `fa_buf_ctrl.k_mem` | full: `16384 x 16` = `262,144 bit`；`SYN_SMALL_KV`: `4096 bit` | SRAM/register-file macro，或改成 tile SRAM | K 常驻全量 buffer 不应映射为触发器；full 配置会严重污染面积/时序 |
+| P0 | `fa_buf_ctrl.v_mem` | full: `16384 x 16` = `262,144 bit`；`SYN_SMALL_KV`: `4096 bit` | SRAM/register-file macro，或改成 tile SRAM | 与 K 相同，是最大存储宏化对象 |
+| P0 | `fa_exp_lut.lut_rom` | `513 x 17` = `8,721 bit` | ROM macro、mask ROM、constant case ROM 或 foundry 支持的 initialized ROM flow | `$readmemh` 被 DC 忽略；必须固化 LUT 内容 |
+| P0 | `fa_reciprocal.recip_lut` | `256 x 18` = `4,608 bit` | ROM macro、constant case ROM 或 initialized ROM flow | 当前 mapped netlist 无法仅靠 initial block 保证初值表 |
+| P1 | `fa_core.o_acc_q` | `64 x 64` = `4,096 bit` | 默认保留寄存器；若面积紧张可评估多 bank RF/SRAM | 每轮 normalize/PV 路径访问较宽，宏化会增加读延迟和控制复杂度 |
+| P2 | `q_buf_r`、`o_buf_r`、`q_row_r`、`scores_q`、`o_norm_q` | 单个约 `1,024 bit` | 默认保留寄存器 | 容量小，且访问并行度高；宏化收益不如 K/V 与 ROM |
+
+SRAM 架构注意事项：
+
+- 现在 `fa_core` 接口期望一次拿到完整 `D=64` 的 K/V row。若保持一拍读取，需要 `64` 个 16-bit lane bank；若改为 `CORE_LANES=8` 的 lane-streaming，则可用 `8` bank 并增加 row 读取调度。
+- 大多数 SRAM macro 是同步读，读延迟会改变 `fa_core` 与 `fa_buf_ctrl` 的握手/状态机；宏化不是简单替换数组声明。
+- 全量 resident K/V 为 K+V 共 `524,288 bit`（64 KiB）。如果后续改 tile/ping-pong，容量和带宽需要按 DMA/compute overlap 重新核算。
+- AXI CSR、FSM 状态、握手寄存器、reciprocal/normalize pipeline 寄存器不建议 SRAM 化，应继续映射标准单元。
+
+## 10. 已知风险
 
 - `fa_buf_ctrl.sv` 当前用整段 K/V resident buffer。若 DC 推断为大量带复位触发器，面积会非常悲观；这适合暴露风险，但不等同于 SRAM/macro 口径。
-- `fa_exp_lut.sv` 通过 `$readmemh("fa_exp_lut.hex", lut_rom)` 初始化 ROM。DC 可能要求调整 ROM 建模或把 LUT 展开为 `case` / 组合常量表。
+- `fa_exp_lut.sv` 和 `fa_reciprocal.sv` 通过 `$readmemh` 初始化 ROM/LUT；DC 明确忽略 initial block。正式综合前必须调整 ROM 建模或接入 macro/init flow。
 - RTL 使用 SystemVerilog package、unpacked array ports、`always_ff/always_comb` 等语法。若 DC O-2018.06-SP1 对部分写法支持有限，需要在不改变接口行为的前提下做综合适配。
 - Nangate45 标准单元报告不能直接换算成官方 Genus 物理综合、SRAM 折算和 2-input NAND 等效门数口径。

@@ -3,7 +3,7 @@
 ****************************************
 check_design summary:
 Version:     O-2018.06-SP1
-Date:        Mon Jun  1 09:43:22 2026
+Date:        Wed Jun  3 02:29:41 2026
 ****************************************
 
                    Name                                            Total
@@ -13,8 +13,8 @@ Inputs/Outputs                                                    396
     Shorted outputs (LINT-31)                                      13
     Constant outputs (LINT-52)                                     14
 
-Cells                                                              44
-    Cells do not drive (LINT-1)                                    44
+Cells                                                              45
+    Cells do not drive (LINT-1)                                    45
 
 Nets                                                               33
     Unloaded nets (LINT-2)                                         33
@@ -36,34 +36,35 @@ Warning: In design 'fa_buf_ctrl', cell 'C79061' does not drive any nets. (LINT-1
 Warning: In design 'fa_buf_ctrl', cell 'C79129' does not drive any nets. (LINT-1)
 Warning: In design 'fa_buf_ctrl', cell 'C79392' does not drive any nets. (LINT-1)
 Warning: In design 'fa_buf_ctrl', cell 'C79657' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'B_2565' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C179805' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C179870' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C179877' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C179883' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C179886' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C179887' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C179892' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C180402' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C180403' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C180404' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C180412' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C180413' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C180419' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C180490' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C180761' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C181032' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C181303' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C181574' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C181845' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C182116' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C182323' does not drive any nets. (LINT-1)
-Warning: In design 'fa_core', cell 'C182324' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'B_2551' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C182401' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C182466' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C182473' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C182479' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C182482' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C182483' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C182488' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C182998' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C182999' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C183000' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C183008' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C183009' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C183012' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C183073' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C183145' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C183409' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C183673' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C183937' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C184201' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C184465' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C184729' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C184928' does not drive any nets. (LINT-1)
+Warning: In design 'fa_core', cell 'C184929' does not drive any nets. (LINT-1)
 Warning: In design 'fa_ctrl', cell 'C620' does not drive any nets. (LINT-1)
 Warning: In design 'fa_ctrl', cell 'C677' does not drive any nets. (LINT-1)
-Warning: In design 'fa_reciprocal', cell 'C4153' does not drive any nets. (LINT-1)
-Warning: In design 'fa_reciprocal', cell 'C5385' does not drive any nets. (LINT-1)
-Warning: In design 'fa_reciprocal', cell 'C5386' does not drive any nets. (LINT-1)
+Warning: In design 'fa_reciprocal', cell 'C6107' does not drive any nets. (LINT-1)
+Warning: In design 'fa_reciprocal', cell 'C6113' does not drive any nets. (LINT-1)
+Warning: In design 'fa_reciprocal', cell 'C6114' does not drive any nets. (LINT-1)
 Warning: In design 'fa_ip_top', net 'soft_reset' driven by pin 'u_csr/reg_soft_reset' has no loads. (LINT-2)
 Warning: In design 'fa_ip_top', net 'neg_large_reg[16]' driven by pin 'u_csr/reg_neg_large[16]' has no loads. (LINT-2)
 Warning: In design 'fa_ip_top', net 'neg_large_reg[17]' driven by pin 'u_csr/reg_neg_large[17]' has no loads. (LINT-2)

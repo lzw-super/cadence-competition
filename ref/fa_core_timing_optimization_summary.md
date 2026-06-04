@@ -3,6 +3,8 @@
 Date: 2026-06-02
 Branch: worktree-fa-core-timing-optimization → master
 
+Fresh re-run note (2026-06-03): current `hardware/syn/reports/nangate45/fa_ip_top.qor.rpt` confirms the final RTL at `SYN_SMALL_KV` has Levels of Logic 121, setup slack 0.02 ns, cell area 458,344.601815, Macro Count 0, and compile wall time 3,079.60 s. The mapped netlist no longer contains `DW_div`, but DC reports `VER-281` for `$readmemh` in `fa_exp_lut.sv` and `fa_reciprocal.sv`; formal ASIC closure still needs ROM/memory macro or synthesizable constant-ROM modeling.
+
 ## Problem
 
 DC/Nangate45 synthesis with SYN_SMALL_KV configuration:
@@ -87,7 +89,7 @@ DW_divider completely eliminated from top 20 critical paths. First positive slac
 | Levels of Logic | 483 | 121 | -75% |
 | Critical Path Slack | -13.34 ns | 0.02 ns | MET (+13.36 ns) |
 | Cell Area | 1,023,445.9 | 458,344.6 | -55% |
-| Compile Wall Time | 4,906.76 s | 3,615.29 s | -26% |
+| Compile Wall Time | 4,906.76 s | 3,079.60 s fresh run | -37% |
 | Cycle Count | 228,742 | 242,310 | +5.9% |
 
 ## Verification
@@ -95,6 +97,7 @@ DW_divider completely eliminated from top 20 critical paths. First positive slac
 - VCS regression: **10/10 PASS** (axi_lite, dma_write, dma_read, irq + 6 IP vectors)
 - MaxAE: **≤ 1 LSB** across all vectors (tolerance: ±2 LSB)
 - Cycle count: 242,310 < 300,000 (meets requirement)
+- DC/Nangate45: 10 ns setup MET in `SYN_SMALL_KV`; SRAM/ROM macro flow and Genus official report remain pending.
 
 ## Files Modified
 
